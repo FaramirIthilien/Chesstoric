@@ -1,4 +1,4 @@
-# Chesstoric — Documento de diseño (v0.2)
+# Chesstoric — Documento de diseño (v0.3)
 
 > Fase 1. Una página con las reglas del MVP. Los números son un punto de partida: se ajustan jugando.
 
@@ -41,26 +41,29 @@ Cada personaje tiene tres rasgos:
 - **Rol:** Héroe, Guerrero, Sabio, Genio militar
 - **Origen:** Oriental, Occidental (América cuenta como Occidente)
 
-Balance del elenco: cada rol tiene 3 personajes, y hay 6 orientales y 6 occidentales.
+Balance del elenco: 5 personajes por era; Héroe, Guerrero y Sabio tienen 4 y Genio militar 3; hay 7 orientales y 8 occidentales.
 
-## Elenco (12)
+## Elenco (15)
 
 | Personaje | Costo | Era | Rol | Origen | Habilidad |
 |---|---|---|---|---|---|
 | Leónidas | 1 | Antigüedad | Héroe | Occidental | Muro de escudos: recibe 50% menos daño por 3 s |
 | Guan Yu | 1 | Antigüedad | Guerrero | Oriental | Guadaña del Dragón: golpe en arco a enemigos adyacentes |
 | Hildegarda de Bingen | 1 | Medieval | Sabio | Occidental | Remedio: cura al aliado con menos vida |
+| Tomoe Gozen | 1 | Medieval | Guerrero | Oriental | Naginata: golpea a todos los enemigos adyacentes y gana +30% de velocidad de ataque por 3 s |
 | Juana de Arco | 2 | Medieval | Héroe | Occidental | Estandarte: escudo a aliados cercanos |
 | Confucio | 2 | Antigüedad | Sabio | Oriental | Armonía: enemigos cercanos hacen 30% menos daño por 3 s |
 | Miyamoto Musashi | 2 | Edad Moderna | Héroe | Oriental | Dos espadas: ataca dos veces por 4 s |
 | Saladino | 3 | Medieval | Guerrero | Oriental | Carga: daño extra al primer objetivo |
 | Yi Sun-sin | 3 | Edad Moderna | Genio militar | Oriental | Barcos tortuga: escudo a la línea trasera aliada |
+| Túpac Amaru II | 3 | Edad Moderna | Héroe | Occidental | Gran Rebelión: atrae a los enemigos cercanos y gana un escudo |
 | Boudica | 4 | Antigüedad | Guerrero | Occidental | Carro de guerra: atraviesa la línea enemiga dañando a todos a su paso |
 | Julio César | 4 | Antigüedad | Genio militar | Occidental | Veni, vidi, vici: aliados +30% de daño por 4 s |
+| Sor Juana Inés de la Cruz | 4 | Edad Moderna | Sabio | Occidental | Primero sueño: silencia al enemigo con más maná por 3 s y le quita la mitad |
 | Gengis Kan | 5 | Medieval | Genio militar | Oriental | Horda: invoca 2 jinetes temporales |
 | Galileo Galilei | 5 | Edad Moderna | Sabio | Occidental | Telescopio: marca a los 3 enemigos más fuertes; los aliados les hacen +50% de daño por 4 s |
 
-Distribución por costo: 3 / 3 / 2 / 2 / 2 (un costo 5 de cada origen).
+Distribución por costo: 4 / 3 / 3 / 3 / 2 (un costo 5 de cada origen).
 
 ## Sinergias
 
@@ -70,15 +73,15 @@ Se cuentan personajes **distintos** en el tablero.
 |---|---|---|
 | Antigüedad | 2 / 4 | +15 / +40 de armadura a todo el equipo |
 | Medieval | 2 / 4 | +10% / +30% de velocidad de ataque |
-| Edad Moderna | 2 / 3 | +5 / +12 de maná por segundo |
-| Héroe | 2 / 3 | +200 / +450 de vida a Héroes |
-| Guerrero | 2 / 3 | +20% / +50% de daño de ataque a Guerreros |
-| Sabio | 2 / 3 | Habilidades +25% / +60% de poder |
+| Edad Moderna | 2 / 4 | +5 / +15 de maná por segundo |
+| Héroe | 2 / 4 | +200 / +450 de vida a Héroes |
+| Guerrero | 2 / 4 | +20% / +50% de daño de ataque a Guerreros |
+| Sabio | 2 / 4 | Habilidades +25% / +60% de poder |
 | Genio militar | 2 / 3 | Empiezan el combate con 30 / 60 de maná |
 | Oriental | 3 / 6 | 15% / 35% de probabilidad de esquivar ataques |
 | Occidental | 3 / 6 | 15% / 35% de golpe crítico (× 1.5 de daño) |
 
-Edad Moderna tiene solo 3 personajes, por eso sus umbrales son 2 / 3 y su bonus alto es menor.
+Genio militar tiene 3 personajes, por eso su umbral alto es 3; los roles con 4 personajes llegan al bonus alto con 4.
 
 ## Tienda
 
@@ -110,5 +113,4 @@ Gana el jugador que deja al otro en 0 de vida. Botón "Jugar de nuevo" crea una 
 ## Decisiones abiertas
 
 - [ ] Stats base por costo (vida, ataque, velocidad, rango, armadura, maná): se definen en la Fase 2.
-- [ ] Edad Moderna tiene 3 personajes contra 5 y 4 de las otras eras; sumar más en el roadmap.
-- [ ] Costo 1 tiene 3 personajes: las primeras rondas pueden sentirse repetitivas. Revisar jugando.
+- [ ] Genio militar tiene 3 personajes y los otros roles 4; si hace falta, sumar uno en el roadmap.
