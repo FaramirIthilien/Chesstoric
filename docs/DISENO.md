@@ -1,4 +1,4 @@
-# Chesstoric — Documento de diseño (v0.4)
+# Chesstoric — Documento de diseño (v0.5)
 
 > Fase 1. Una página con las reglas del MVP. Los números son un punto de partida: se ajustan jugando.
 
@@ -61,7 +61,7 @@ Balance del elenco: 5 personajes por era (cada una con 3 de un origen y 2 del ot
 | Julio César | 4 | Antigüedad | Genio militar | Occidental | Veni, vidi, vici: aliados +30% de daño por 4 s |
 | Solimán el Magnífico | 4 | Edad Moderna | Genio militar | Oriental | El Legislador: aliados ganan +20 de armadura y +20% de velocidad de ataque por 4 s |
 | Gengis Kan | 5 | Medieval | Genio militar | Oriental | Horda: invoca 2 jinetes temporales |
-| Galileo Galilei | 5 | Edad Moderna | Sabio | Occidental | Telescopio: marca a los 3 enemigos más fuertes; los aliados les hacen +50% de daño por 4 s |
+| René Descartes | 5 | Edad Moderna | Sabio | Occidental | Pienso, luego existo: destierra a 2 enemigos del combate por 3 s |
 
 Distribución por costo: 4 / 3 / 3 / 3 / 2 (un costo 5 de cada origen).
 
