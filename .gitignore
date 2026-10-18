@@ -4,6 +4,11 @@ dist
 dist-ssr
 *.local
 
+# Reportes de tests
+coverage
+playwright-report
+test-results
+
 # Logs
 logs
 *.log
