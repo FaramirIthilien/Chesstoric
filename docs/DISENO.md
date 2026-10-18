@@ -1,4 +1,4 @@
-# Chesstoric — Documento de diseño (v1.2)
+# Chesstoric — Documento de diseño (v1.3)
 
 > Fase 1. Una página con las reglas del MVP. Los números son un punto de partida: se ajustan jugando.
 
@@ -62,7 +62,7 @@ Cada personaje tiene puntos de Tecnología según su era: **Antigüedad 0, Medie
 |---|---|---|---|---|---|
 | Guan Yu | 1 | Antigüedad | Guerrero · Sabio | Oriental | Guadaña del Dragón: golpe en arco a enemigos adyacentes |
 | Aníbal | 1 | Antigüedad | Genio militar · Héroe | Mítico | Media luna (Cannas): los aliados cercanos rodean a su objetivo y todos le hacen +30% de daño por 3 s |
-| Isabel la Católica | 1 | Medieval | Sabio · Genio militar | Occidental | Reina de Castilla: cura al aliado con menos vida y le da +20 de armadura por 3 s |
+| Isabel la Católica | 1 | Medieval | Sabio · Genio militar | Occidental | Vasallos de la Corona: el enemigo Oriental más cercano pasa a contar como Occidental por 3 s (su equipo recalcula sinergias). Si no hay enemigos Orientales, cura 15% de vida al aliado con menos vida |
 | William Wallace | 1 | Medieval | Héroe · Guerrero | Occidental | Corazón valiente: atrae a los enemigos cercanos y gana +30 de armadura por 3 s |
 | Juana de Arco | 2 | Medieval | Héroe · Sabio | Occidental | Estandarte: escudo a aliados cercanos |
 | Confucio | 2 | Antigüedad | Sabio · Héroe | Oriental | Armonía: enemigos cercanos hacen 30% menos daño por 3 s |
@@ -145,6 +145,12 @@ Genio militar no da stats: da **información** durante la planificación. Solo f
 - Al terminar vuelve a su casilla, o a la casilla libre más cercana si está ocupada, y las sinergias se recalculan de nuevo.
 - Si todas las unidades vivas de un equipo están desterradas, el combate sigue corriendo hasta que vuelvan o se acabe el tiempo.
 
+**Convertido** (habilidad de Isabel la Católica):
+
+- La unidad cuenta como Occidental en vez de Oriental mientras dure. Su equipo recalcula las sinergias de origen al momento, igual que con el destierro: puede perder un nivel de Oriental y, en algunos casos, ganar uno de Occidental.
+- Los Míticos no se pueden convertir (ya cuentan para los dos orígenes).
+- La Duda metódica de Descartes la anula como cualquier otra habilidad.
+
 ## Tienda
 
 **Pool compartido** (copias de *cada* personaje según su costo):
@@ -175,6 +181,7 @@ Gana el jugador que deja al otro en 0 de vida. Botón "Jugar de nuevo" crea una 
 ## Decisiones abiertas
 
 - [ ] Lutero ignora aturdimientos y desplazamientos pero sí puede ser desterrado por Descartes: confirmar que se entienda en el tooltip.
+- [ ] Isabel lanza una habilidad que cambia sinergias siendo costo 1: darle Determinación máxima alta (lanza tarde) al definir stats en la Fase 2.
 - [ ] Isabel es la única fuente de Gloria extra del juego: vigilar que no la vuelva obligatoria en el early game.
 - [ ] Stats base por costo (vida, ataque, velocidad, rango, armadura, Determinación): se definen en la Fase 2.
 - [ ] Tooltips (Fase 6): Gengis Kan, Isabel la Católica y Martín Lutero llevan un dato histórico breve y honesto (conquistas y masacres; Inquisición y expulsión de los judíos en 1492; escritos antijudíos).
