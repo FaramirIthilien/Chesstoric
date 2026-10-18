@@ -1,4 +1,4 @@
-# Chesstoric — Documento de diseño (v0.6)
+# Chesstoric — Documento de diseño (v0.7)
 
 > Fase 1. Una página con las reglas del MVP. Los números son un punto de partida: se ajustan jugando.
 
@@ -83,6 +83,15 @@ Se cuentan personajes **distintos** en el tablero.
 
 Guerrero tiene 3 personajes, por eso su umbral alto es 3; los roles con 4 personajes llegan al bonus alto con 4.
 
+## Estados especiales
+
+**Desterrado** (habilidad de René Descartes):
+
+- La unidad sale del tablero durante la duración: no ataca, no se mueve, no gana maná, no recibe daño y no puede ser objetivo.
+- Mientras está desterrada **no cuenta para las sinergias de su equipo**. Las sinergias de ese equipo se recalculan al momento: si con ella llegaban a un umbral y sin ella no, el bonus se pierde hasta que vuelva.
+- Al terminar vuelve a su casilla, o a la casilla libre más cercana si está ocupada, y las sinergias se recalculan de nuevo.
+- Si todas las unidades vivas de un equipo están desterradas, el combate sigue corriendo hasta que vuelvan o se acabe el tiempo.
+
 ## Tienda
 
 **Pool compartido** (copias de *cada* personaje según su costo):
@@ -113,4 +122,5 @@ Gana el jugador que deja al otro en 0 de vida. Botón "Jugar de nuevo" crea una 
 ## Decisiones abiertas
 
 - [ ] Stats base por costo (vida, ataque, velocidad, rango, armadura, maná): se definen en la Fase 2.
+- [ ] Tooltips (Fase 6): Gengis Kan e Isabel la Católica llevan un dato histórico breve y honesto (conquistas y masacres; Inquisición y expulsión de los judíos en 1492).
 - [ ] Guerrero tiene 3 personajes y los otros roles 4; si hace falta, sumar uno en el roadmap.
