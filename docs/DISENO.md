@@ -1,4 +1,4 @@
-# Chesstoric — Documento de diseño (v0.5)
+# Chesstoric — Documento de diseño (v0.6)
 
 > Fase 1. Una página con las reglas del MVP. Los números son un punto de partida: se ajustan jugando.
 
@@ -49,7 +49,7 @@ Balance del elenco: 5 personajes por era (cada una con 3 de un origen y 2 del ot
 |---|---|---|---|---|---|
 | Leónidas | 1 | Antigüedad | Héroe | Occidental | Muro de escudos: recibe 50% menos daño por 3 s |
 | Guan Yu | 1 | Antigüedad | Guerrero | Oriental | Guadaña del Dragón: golpe en arco a enemigos adyacentes |
-| Hildegarda de Bingen | 1 | Medieval | Sabio | Occidental | Remedio: cura al aliado con menos vida |
+| Isabel la Católica | 1 | Medieval | Sabio | Occidental | Reina de Castilla: cura al aliado con menos vida y le da +20 de armadura por 3 s |
 | William Wallace | 1 | Medieval | Héroe | Occidental | Corazón valiente: atrae a los enemigos cercanos y gana +30 de armadura por 3 s |
 | Juana de Arco | 2 | Medieval | Héroe | Occidental | Estandarte: escudo a aliados cercanos |
 | Confucio | 2 | Antigüedad | Sabio | Oriental | Armonía: enemigos cercanos hacen 30% menos daño por 3 s |
