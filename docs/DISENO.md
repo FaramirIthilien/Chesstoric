@@ -1,4 +1,4 @@
-# Chesstoric — Documento de diseño (v0.1)
+# Chesstoric — Documento de diseño (v0.2)
 
 > Fase 1. Una página con las reglas del MVP. Los números son un punto de partida: se ajustan jugando.
 
@@ -35,27 +35,32 @@ Rondas 1 a 3 contra **bandidos** fijos; desde la ronda 4, contra el rival de IA.
 
 ## Rasgos
 
-- **Era:** Antigüedad, Medieval, Renacimiento
-- **Rol:** Guardián, Guerrero, Sabio, Estratega
+Cada personaje tiene tres rasgos:
 
-Cada era tiene exactamente un personaje de cada rol.
+- **Era:** Antigüedad, Medieval, Edad Moderna (1492–1789)
+- **Rol:** Héroe, Guerrero, Sabio, Genio militar
+- **Origen:** Oriental, Occidental (América cuenta como Occidente)
+
+Balance del elenco: cada rol tiene 3 personajes, y hay 6 orientales y 6 occidentales.
 
 ## Elenco (12)
 
-| Personaje | Costo | Era | Rol | Habilidad |
-|---|---|---|---|---|
-| Leónidas | 1 | Antigüedad | Guardián | Muro de escudos: recibe 50% menos daño por 3 s |
-| Espartaco | 1 | Antigüedad | Guerrero | Rebelión: golpe en área a enemigos adyacentes |
-| Hildegarda de Bingen | 1 | Medieval | Sabio | Remedio: cura al aliado con menos vida |
-| Lautaro | 1 | Renacimiento | Guardián | Emboscada: salta a la línea trasera enemiga |
-| Juana de Arco | 2 | Medieval | Guardián | Estandarte: escudo a aliados cercanos |
-| Arquímedes | 2 | Antigüedad | Sabio | Espejos ardientes: daño en línea recta |
-| Miyamoto Musashi | 2 | Renacimiento | Guerrero | Dos espadas: ataca dos veces por 4 s |
-| Saladino | 3 | Medieval | Guerrero | Carga: daño extra al primer objetivo |
-| Isabel I | 3 | Renacimiento | Estratega | Armada: aliados ganan velocidad de ataque |
-| Julio César | 4 | Antigüedad | Estratega | Veni, vidi, vici: aliados +30% de daño por 4 s |
-| Leonardo da Vinci | 4 | Renacimiento | Sabio | Máquina voladora: bombardea la zona con más enemigos |
-| Gengis Kan | 5 | Medieval | Estratega | Horda: invoca 2 jinetes temporales |
+| Personaje | Costo | Era | Rol | Origen | Habilidad |
+|---|---|---|---|---|---|
+| Leónidas | 1 | Antigüedad | Héroe | Occidental | Muro de escudos: recibe 50% menos daño por 3 s |
+| Guan Yu | 1 | Antigüedad | Guerrero | Oriental | Guadaña del Dragón: golpe en arco a enemigos adyacentes |
+| Hildegarda de Bingen | 1 | Medieval | Sabio | Occidental | Remedio: cura al aliado con menos vida |
+| Juana de Arco | 2 | Medieval | Héroe | Occidental | Estandarte: escudo a aliados cercanos |
+| Confucio | 2 | Antigüedad | Sabio | Oriental | Armonía: enemigos cercanos hacen 30% menos daño por 3 s |
+| Miyamoto Musashi | 2 | Edad Moderna | Héroe | Oriental | Dos espadas: ataca dos veces por 4 s |
+| Saladino | 3 | Medieval | Guerrero | Oriental | Carga: daño extra al primer objetivo |
+| Yi Sun-sin | 3 | Edad Moderna | Genio militar | Oriental | Barcos tortuga: escudo a la línea trasera aliada |
+| Boudica | 4 | Antigüedad | Guerrero | Occidental | Carro de guerra: atraviesa la línea enemiga dañando a todos a su paso |
+| Julio César | 4 | Antigüedad | Genio militar | Occidental | Veni, vidi, vici: aliados +30% de daño por 4 s |
+| Gengis Kan | 5 | Medieval | Genio militar | Oriental | Horda: invoca 2 jinetes temporales |
+| Galileo Galilei | 5 | Edad Moderna | Sabio | Occidental | Telescopio: marca a los 3 enemigos más fuertes; los aliados les hacen +50% de daño por 4 s |
+
+Distribución por costo: 3 / 3 / 2 / 2 / 2 (un costo 5 de cada origen).
 
 ## Sinergias
 
@@ -65,11 +70,15 @@ Se cuentan personajes **distintos** en el tablero.
 |---|---|---|
 | Antigüedad | 2 / 4 | +15 / +40 de armadura a todo el equipo |
 | Medieval | 2 / 4 | +10% / +30% de velocidad de ataque |
-| Renacimiento | 2 / 4 | +5 / +15 de maná por segundo |
-| Guardián | 2 / 3 | +200 / +450 de vida a Guardianes |
+| Edad Moderna | 2 / 3 | +5 / +12 de maná por segundo |
+| Héroe | 2 / 3 | +200 / +450 de vida a Héroes |
 | Guerrero | 2 / 3 | +20% / +50% de daño de ataque a Guerreros |
 | Sabio | 2 / 3 | Habilidades +25% / +60% de poder |
-| Estratega | 2 / 3 | Empiezan el combate con 30 / 60 de maná |
+| Genio militar | 2 / 3 | Empiezan el combate con 30 / 60 de maná |
+| Oriental | 3 / 6 | 15% / 35% de probabilidad de esquivar ataques |
+| Occidental | 3 / 6 | 15% / 35% de golpe crítico (× 1.5 de daño) |
+
+Edad Moderna tiene solo 3 personajes, por eso sus umbrales son 2 / 3 y su bonus alto es menor.
 
 ## Tienda
 
@@ -100,6 +109,6 @@ Gana el jugador que deja al otro en 0 de vida. Botón "Jugar de nuevo" crea una 
 
 ## Decisiones abiertas
 
-- [ ] **Gengis Kan:** la guía pide evitar figuras asociadas a matanzas masivas. ¿Se queda con un dato histórico honesto en su carta, o se reemplaza?
-- [ ] **Lautaro:** su habilidad (saltar a la línea trasera) es de asesino, no de Guardián. ¿Cambiar la habilidad o el rol?
 - [ ] Stats base por costo (vida, ataque, velocidad, rango, armadura, maná): se definen en la Fase 2.
+- [ ] Edad Moderna tiene 3 personajes contra 5 y 4 de las otras eras; sumar más en el roadmap.
+- [ ] Costo 1 tiene 3 personajes: las primeras rondas pueden sentirse repetitivas. Revisar jugando.
