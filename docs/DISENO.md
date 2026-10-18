@@ -1,24 +1,26 @@
-# Chesstoric — Documento de diseño (v1.1)
+# Chesstoric — Documento de diseño (v1.2)
 
 > Fase 1. Una página con las reglas del MVP. Los números son un punto de partida: se ajustan jugando.
 
 ## Loop principal
 
-Compro personajes, los ubico, pelean solos, gano oro, repito hasta que un jugador llegue a 0 de vida.
+Compro personajes, los ubico, pelean solos, gano Gloria, repito hasta que un jugador llegue a 0 de vida.
 
 ## Reglas base
+
+**Gloria** es la moneda del juego: se gana cada ronda y se gasta en la tienda, en refrescar y en XP.
 
 | Regla | Valor |
 |---|---|
 | Modo | 1 jugador contra 1 rival de IA |
 | Vida del jugador | 100 |
-| Oro inicial | 2 |
+| Gloria inicial | 2 |
 | Tablero | 4 filas × 7 columnas por lado |
 | Banca | 9 lugares |
-| Tienda | 5 cartas, refrescar cuesta 2 de oro |
+| Tienda | 5 cartas, refrescar cuesta 2 de Gloria |
 | Unidades en tablero | = nivel del jugador |
 | Nivel inicial / máximo | 1 / 8 |
-| XP | +2 gratis por ronda; comprar 4 XP cuesta 4 de oro |
+| XP | +2 gratis por ronda; comprar 4 XP cuesta 4 de Gloria |
 | XP para subir (nivel 1→2 … 7→8) | 2, 6, 10, 20, 36, 48, 72 |
 | Estrellas | 3 copias iguales → 1 de una estrella más (encadenable) |
 | Escalado de estrellas | ★★ = vida y ataque × 1.8 · ★★★ = × 3.2 |
@@ -29,7 +31,7 @@ Compro personajes, los ubico, pelean solos, gano oro, repito hasta que un jugado
 1. **Planificación:** comprar, vender, refrescar, subir de nivel, mover unidades.
 2. **Combate:** automático, máximo 30 s. Daño = ataque × 100 / (100 + armadura). **Determinación** (el recurso de las habilidades): +10 al atacar, +5 al recibir daño; con la Determinación llena lanza su habilidad y vuelve a 0.
 3. **Resultado:** el perdedor recibe daño = 2 + suma de estrellas de las unidades rivales vivas. Cada 5 rondas sube el daño base.
-4. **Ingreso:** 5 base + interés (+1 cada 10 de oro, máx +5) + racha (2-3 = +1, 4 = +2, 5+ = +3) + 1 si ganó.
+4. **Ingreso:** 5 base + interés (+1 cada 10 de Gloria, máx +5) + racha (2-3 = +1, 4 = +2, 5+ = +3) + 1 si ganó.
 
 Rondas 1 a 3 contra **bandidos** fijos; desde la ronda 4, contra el rival de IA.
 
@@ -84,7 +86,7 @@ Cada personaje tiene una pasiva basada en un hecho real de su vida. Está siempr
 |---|---|---|---|---|---|
 | Guan Yu | 1 | Juramento del Jardín de Melocotones | La primera vez en el combate que un aliado adyacente baja del 30% de vida, Guan Yu gana +20% de daño por 4 s | Daño | Su lealtad jurada a Liu Bei y Zhang Fei |
 | Aníbal | 1 | Cruce de los Alpes | Si empieza el combate en una columna lateral, arranca con 30 de Determinación | Táctica | Atacó a Roma por donde nadie lo esperaba |
-| Isabel la Católica | 1 | Patrona del Nuevo Mundo | Cada 3 rondas ganadas con ella en el tablero, +1 de oro | Economía | Financió el viaje de Colón |
+| Isabel la Católica | 1 | Patrona del Nuevo Mundo | Cada 3 rondas ganadas con ella en el tablero, +1 de Gloria | Economía | Financió el viaje de Colón |
 | William Wallace | 1 | Libertad | Al bajar del 50% de vida gana +25% de velocidad de ataque hasta el fin del combate | Daño | Resistencia escocesa en Stirling contra un ejército mayor |
 | Juana de Arco | 2 | Mártir | Al morir, todos los aliados ganan 20 de Determinación | Soporte | Su muerte se volvió símbolo para Francia |
 | Confucio | 2 | Maestro | Los aliados adyacentes ganan +2 de Determinación por segundo | Soporte | Maestro de discípulos durante toda su vida |
@@ -173,7 +175,7 @@ Gana el jugador que deja al otro en 0 de vida. Botón "Jugar de nuevo" crea una 
 ## Decisiones abiertas
 
 - [ ] Lutero ignora aturdimientos y desplazamientos pero sí puede ser desterrado por Descartes: confirmar que se entienda en el tooltip.
-- [ ] Isabel es la única fuente de oro extra del juego: vigilar que no la vuelva obligatoria en el early game.
+- [ ] Isabel es la única fuente de Gloria extra del juego: vigilar que no la vuelva obligatoria en el early game.
 - [ ] Stats base por costo (vida, ataque, velocidad, rango, armadura, Determinación): se definen en la Fase 2.
 - [ ] Tooltips (Fase 6): Gengis Kan, Isabel la Católica y Martín Lutero llevan un dato histórico breve y honesto (conquistas y masacres; Inquisición y expulsión de los judíos en 1492; escritos antijudíos).
 - [ ] Aníbal quedó en costo 1 para mantener la distribución; ser Mítico lo hace fuerte para ese costo. Revisar jugando.
