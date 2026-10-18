@@ -1,4 +1,4 @@
-# Chesstoric — Documento de diseño (v0.13)
+# Chesstoric — Documento de diseño (v1.0)
 
 > Fase 1. Una página con las reglas del MVP. Los números son un punto de partida: se ajustan jugando.
 
@@ -35,15 +35,20 @@ Rondas 1 a 3 contra **bandidos** fijos; desde la ronda 4, contra el rival de IA.
 
 ## Rasgos
 
-Cada personaje tiene tres rasgos:
+Cada personaje tiene cuatro rasgos: una era, **dos roles** y un origen.
 
 - **Era:** Antigüedad, Medieval, Edad Moderna (1492–1789)
-- **Rol:** Héroe, Guerrero, Sabio, Genio militar
+- **Roles (dos por personaje):** Héroe, Guerrero, Sabio, Genio militar. Cada personaje suma a las sinergias de sus dos roles.
 - **Origen:** Oriental, Occidental o **Mítico** (América cuenta como Occidente). Un personaje Mítico cuenta a la vez como Oriental y como Occidental para las sinergias de origen.
 
 Los personajes de costo 5 tienen además un **rasgo único** propio (ver más abajo).
 
-Balance del elenco: 5 personajes por era; Genio militar tiene 5, Sabio 4, Héroe 3 y Guerrero 3; hay 6 orientales, 6 occidentales y 3 míticos (Aníbal, Julio César y Saladino), así que cada origen suma 9 para sus sinergias.
+Balance del elenco:
+
+- **Eras:** 5 personajes cada una.
+- **Roles:** Héroe 8, Sabio 8, Guerrero 7, Genio militar 7. Las 6 combinaciones posibles de dos roles aparecen, con 2 o 3 personajes cada una.
+- **Origen:** 6 orientales, 6 occidentales y 3 míticos (Aníbal, Julio César y Saladino); cada origen suma 9 para sus sinergias.
+- **Costo:** 4 / 3 / 3 / 3 / 2.
 
 ## Tecnología (TEC)
 
@@ -51,23 +56,23 @@ Cada personaje tiene puntos de Tecnología según su era: **Antigüedad 0, Medie
 
 ## Elenco (15)
 
-| Personaje | Costo | Era | Rol | Origen | Habilidad |
+| Personaje | Costo | Era | Roles | Origen | Habilidad |
 |---|---|---|---|---|---|
-| Guan Yu | 1 | Antigüedad | Guerrero | Oriental | Guadaña del Dragón: golpe en arco a enemigos adyacentes |
-| Aníbal | 1 | Antigüedad | Genio militar | Mítico | Media luna (Cannas): los aliados cercanos rodean a su objetivo y todos le hacen +30% de daño por 3 s |
-| Isabel la Católica | 1 | Medieval | Sabio | Occidental | Reina de Castilla: cura al aliado con menos vida y le da +20 de armadura por 3 s |
-| William Wallace | 1 | Medieval | Héroe | Occidental | Corazón valiente: atrae a los enemigos cercanos y gana +30 de armadura por 3 s |
-| Juana de Arco | 2 | Medieval | Héroe | Occidental | Estandarte: escudo a aliados cercanos |
-| Confucio | 2 | Antigüedad | Sabio | Oriental | Armonía: enemigos cercanos hacen 30% menos daño por 3 s |
-| Miyamoto Musashi | 2 | Edad Moderna | Héroe | Oriental | Dos espadas: ataca dos veces por 4 s |
-| Saladino | 3 | Medieval | Guerrero | Mítico | Carga: daño extra al primer objetivo |
-| Yi Sun-sin | 3 | Edad Moderna | Genio militar | Oriental | Barcos tortuga: escudo a la línea trasera aliada |
-| Martín Lutero | 3 | Edad Moderna | Sabio | Occidental | Las 95 tesis: quita escudos y mejoras a los enemigos cercanos y los silencia por 2 s |
-| Boudica | 4 | Antigüedad | Guerrero | Occidental | Carro de guerra: atraviesa la línea enemiga dañando a todos a su paso |
-| Julio César | 4 | Antigüedad | Genio militar | Mítico | Veni, vidi, vici: aliados +30% de daño por 4 s |
-| Solimán el Magnífico | 4 | Edad Moderna | Genio militar | Oriental | El Legislador: aliados ganan +20 de armadura y +20% de velocidad de ataque por 4 s |
-| Gengis Kan | 5 | Medieval | Genio militar | Oriental | Horda: invoca 2 jinetes temporales |
-| René Descartes | 5 | Edad Moderna | Sabio | Occidental | Pienso, luego existo: destierra a 2 enemigos del combate por 3 s |
+| Guan Yu | 1 | Antigüedad | Guerrero · Sabio | Oriental | Guadaña del Dragón: golpe en arco a enemigos adyacentes |
+| Aníbal | 1 | Antigüedad | Genio militar · Héroe | Mítico | Media luna (Cannas): los aliados cercanos rodean a su objetivo y todos le hacen +30% de daño por 3 s |
+| Isabel la Católica | 1 | Medieval | Sabio · Genio militar | Occidental | Reina de Castilla: cura al aliado con menos vida y le da +20 de armadura por 3 s |
+| William Wallace | 1 | Medieval | Héroe · Guerrero | Occidental | Corazón valiente: atrae a los enemigos cercanos y gana +30 de armadura por 3 s |
+| Juana de Arco | 2 | Medieval | Héroe · Sabio | Occidental | Estandarte: escudo a aliados cercanos |
+| Confucio | 2 | Antigüedad | Sabio · Héroe | Oriental | Armonía: enemigos cercanos hacen 30% menos daño por 3 s |
+| Miyamoto Musashi | 2 | Edad Moderna | Guerrero · Héroe | Oriental | Dos espadas: ataca dos veces por 4 s |
+| Saladino | 3 | Medieval | Guerrero · Sabio | Mítico | Carga: daño extra al primer objetivo |
+| Yi Sun-sin | 3 | Edad Moderna | Genio militar · Héroe | Oriental | Barcos tortuga: escudo a la línea trasera aliada |
+| Martín Lutero | 3 | Edad Moderna | Sabio · Héroe | Occidental | Las 95 tesis: quita escudos y mejoras a los enemigos cercanos y los silencia por 2 s |
+| Boudica | 4 | Antigüedad | Guerrero · Héroe | Occidental | Carro de guerra: atraviesa la línea enemiga dañando a todos a su paso |
+| Julio César | 4 | Antigüedad | Genio militar · Guerrero | Mítico | Veni, vidi, vici: aliados +30% de daño por 4 s |
+| Solimán el Magnífico | 4 | Edad Moderna | Genio militar · Sabio | Oriental | El Legislador: aliados ganan +20 de armadura y +20% de velocidad de ataque por 4 s |
+| Gengis Kan | 5 | Medieval | Genio militar · Guerrero | Oriental | Horda: invoca 2 jinetes temporales |
+| René Descartes | 5 | Edad Moderna | Sabio · Genio militar | Occidental | Pienso, luego existo: destierra a 2 enemigos del combate por 3 s |
 
 Distribución por costo: 4 / 3 / 3 / 3 / 2 (un costo 5 de cada origen).
 
@@ -80,21 +85,21 @@ Distribución por costo: 4 / 3 / 3 / 3 / 2 (un costo 5 de cada origen).
 
 ## Sinergias
 
-Se cuentan personajes **distintos** en el tablero. Los Míticos suman 1 a Oriental y 1 a Occidental.
+Se cuentan personajes **distintos** en el tablero. Cada personaje suma a sus dos roles, y los Míticos suman a Oriental y a Occidental.
 
 | Rasgo | Umbrales | Bonus |
 |---|---|---|
 | Antigüedad | 2 / 4 | +100 / +250 de vida a todo el equipo |
 | Medieval | 2 / 4 | +10% / +30% de velocidad de ataque |
 | Edad Moderna | 2 / 4 | +10 / +25 de Tecnología a todo el equipo |
-| Héroe | 2 / 3 | +10 / +25 de armadura a Héroes |
-| Guerrero | 2 / 3 | +5 / +15 de daño de ataque a Guerreros |
-| Sabio | 2 / 4 | +3 / +8 de maná por segundo a Sabios |
-| Genio militar | 2 / 4 | Informe de batalla / Inteligencia (ver abajo) |
+| Héroe | 2 / 4 / 6 | +10 / +25 / +45 de armadura a Héroes |
+| Guerrero | 2 / 4 / 6 | +5 / +15 / +30 de daño de ataque a Guerreros |
+| Sabio | 2 / 4 / 6 | +3 / +8 / +15 de maná por segundo a Sabios |
+| Genio militar | 2 / 4 / 6 | Informe de batalla / Inteligencia / Contraespionaje (ver abajo) |
 | Oriental | 3 / 6 | 15% / 35% de probabilidad de esquivar ataques |
 | Occidental | 3 / 6 | 15% / 35% de golpe crítico (× 1.5 de daño) |
 
-Héroe y Guerrero tienen 3 personajes, por eso su umbral alto es 3; Sabio y Genio militar llegan al bonus alto con 4.
+Con dos roles por personaje cada rol tiene 7 u 8 integrantes, por eso los roles tienen tres niveles (2 / 4 / 6). Con el tablero lleno (8 unidades) se pueden activar varias sinergias de rol a la vez, pero el nivel 6 exige comprometer casi todo el equipo a un rol.
 
 ## Genio militar: informes de batalla
 
@@ -104,6 +109,7 @@ Genio militar no da stats: da **información** durante la planificación. Solo f
 |---|---|
 | 2 | **Informe de batalla:** ves la formación con la que ese rival peleó contra vos la última vez (unidades, estrellas y posiciones) |
 | 4 | **Inteligencia:** además ves qué unidades compró, vendió o mejoró desde ese combate (sin sus posiciones nuevas) |
+| 6 | **Contraespionaje:** el rival no recibe informes sobre vos, aunque tenga Genio militar activo |
 
 - La información es siempre del pasado: el rival puede haber cambiado su formación, así que el informe ayuda a anticipar, no garantiza.
 - La IA rival recibe exactamente la misma información cuando ella tiene la sinergia activa.
@@ -153,6 +159,7 @@ Gana el jugador que deja al otro en 0 de vida. Botón "Jugar de nuevo" crea una 
 - [ ] Tooltips (Fase 6): Gengis Kan, Isabel la Católica y Martín Lutero llevan un dato histórico breve y honesto (conquistas y masacres; Inquisición y expulsión de los judíos en 1492; escritos antijudíos).
 - [ ] Aníbal quedó en costo 1 para mantener la distribución; ser Mítico lo hace fuerte para ese costo. Revisar jugando.
 - [ ] Ajustar umbrales de origen si los Míticos los vuelven demasiado fáciles (hoy 3 / 6, con 9 personajes por origen).
-- [ ] Genio militar no da stats: sus personajes necesitan stats base algo más altos para no quedar débiles en combate (Fase 2).
+- [ ] Genio militar no da stats; como todos sus personajes tienen otro rol de combate, no deberían quedar débiles. Confirmar en la Fase 2.
 - [ ] Pantalla del informe de batalla (Fase 5): panel que muestra el último tablero rival.
-- [ ] Genio militar tiene 5 personajes y Héroe y Guerrero 3; si hace falta, rebalancear en el roadmap.
+- [ ] Héroe no tiene personaje de costo 5 y Guerrero tiene un solo personaje de la Edad Moderna (Musashi); revisar jugando.
+- [ ] Confucio y Lutero como Héroe: el rol los pone adelante; si no encaja, cambiar a Confucio por Sabio · Genio militar.
