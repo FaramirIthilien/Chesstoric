@@ -1,4 +1,4 @@
-# Chesstoric — Documento de diseño (v0.9)
+# Chesstoric — Documento de diseño (v0.10)
 
 > Fase 1. Una página con las reglas del MVP. Los números son un punto de partida: se ajustan jugando.
 
@@ -71,9 +71,9 @@ Se cuentan personajes **distintos** en el tablero.
 
 | Rasgo | Umbrales | Bonus |
 |---|---|---|
-| Antigüedad | 2 / 4 | +15 / +40 de armadura a todo el equipo |
+| Antigüedad | 2 / 4 | +100 / +250 de vida a todo el equipo |
 | Medieval | 2 / 4 | +10% / +30% de velocidad de ataque |
-| Edad Moderna | 2 / 4 | +5 / +15 de maná por segundo |
+| Edad Moderna | 2 / 4 | +15% / +35% de poder de habilidad a todo el equipo |
 | Héroe | 2 / 4 | +10 / +25 de armadura a Héroes |
 | Guerrero | 2 / 3 | +5 / +15 de daño de ataque a Guerreros |
 | Sabio | 2 / 4 | +3 / +8 de maná por segundo a Sabios |
