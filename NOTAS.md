@@ -6,3 +6,6 @@
 
 ## Ideas para después
 - 
+- 2026-10-18 · Fase 2: nombres en el código → Gloria = `glory`, Determinación = `resolve`, Tecnología = `tech`.
+- Stats base = costo × rol principal × era (fórmula comentada en `src/core/data/units.ts`). Isabel: 110 de Determinación.
+- Los tests de `tests/units.test.ts` congelan el balance del elenco: si cambiás un personaje a propósito, actualizá el test.

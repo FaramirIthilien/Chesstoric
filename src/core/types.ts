@@ -1,0 +1,75 @@
+// Tipos del juego. Todo el estado es datos planos (sin clases de Phaser),
+// así se puede guardar como JSON, testear y, más adelante, mandar por red.
+//
+// Vocabulario del juego → nombre en el código:
+//   Gloria        → glory    (moneda)
+//   Determinación → resolve  (recurso de las habilidades, el "maná")
+//   Tecnología    → tech     (potencia las habilidades: +1% por punto)
+
+export type Era = 'antiguedad' | 'medieval' | 'moderna';
+export type Role = 'heroe' | 'guerrero' | 'sabio' | 'genio';
+/** Mítico cuenta a la vez como Oriental y como Occidental. */
+export type Origin = 'oriental' | 'occidental' | 'mitico';
+export type Cost = 1 | 2 | 3 | 4 | 5;
+export type Stars = 1 | 2 | 3;
+
+export type PassiveKind = 'dano' | 'defensa' | 'soporte' | 'sosten' | 'tactica' | 'economia';
+
+export interface Stats {
+  maxHp: number;
+  attack: number;
+  attackSpeed: number; // ataques por segundo
+  range: number; // en casillas (1 = cuerpo a cuerpo)
+  armor: number;
+  maxResolve: number; // Determinación necesaria para lanzar la habilidad
+  startResolve: number; // Determinación con la que empieza el combate
+}
+
+export interface TextEntry {
+  id: string;
+  name: string;
+  text: string;
+}
+
+export interface PassiveEntry extends TextEntry {
+  kind: PassiveKind;
+}
+
+/** Plantilla fija de un personaje (como un Custom Metadata Type). Nunca cambia en la partida. */
+export interface UnitDefinition {
+  id: string; // 'guan-yu'
+  name: string;
+  cost: Cost;
+  era: Era;
+  roles: readonly [Role, Role];
+  origin: Origin;
+  baseStats: Stats;
+  ability: TextEntry;
+  passive: PassiveEntry;
+}
+
+export type Position = { row: number; col: number } | { bench: number };
+
+/** Una copia concreta de un personaje en la banca o el tablero (como un registro). */
+export interface UnitInstance {
+  instanceId: string;
+  defId: string;
+  stars: Stars;
+  position: Position;
+}
+
+export interface PlayerState {
+  hp: number;
+  glory: number;
+  level: number;
+  xp: number;
+  bench: (UnitInstance | null)[]; // 9 lugares
+  board: UnitInstance[];
+  shop: (string | null)[]; // 5 defIds
+  winStreak: number;
+  lossStreak: number;
+  /** Rondas ganadas con Isabel la Católica en el tablero (su pasiva da Gloria cada 3). */
+  isabelWins: number;
+  /** Copia del último tablero rival visto en combate, para los informes de Genio militar. */
+  lastSeenEnemyBoard: UnitInstance[] | null;
+}
