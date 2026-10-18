@@ -1,4 +1,4 @@
-# Chesstoric — Documento de diseño (v0.8)
+# Chesstoric — Documento de diseño (v0.9)
 
 > Fase 1. Una página con las reglas del MVP. Los números son un punto de partida: se ajustan jugando.
 
@@ -74,10 +74,10 @@ Se cuentan personajes **distintos** en el tablero.
 | Antigüedad | 2 / 4 | +15 / +40 de armadura a todo el equipo |
 | Medieval | 2 / 4 | +10% / +30% de velocidad de ataque |
 | Edad Moderna | 2 / 4 | +5 / +15 de maná por segundo |
-| Héroe | 2 / 4 | +200 / +450 de vida a Héroes |
+| Héroe | 2 / 4 | +10 / +25 de armadura a Héroes |
 | Guerrero | 2 / 3 | +5 / +15 de daño de ataque a Guerreros |
 | Sabio | 2 / 4 | +3 / +8 de maná por segundo a Sabios |
-| Genio militar | 2 / 4 | Empiezan el combate con 30 / 60 de maná |
+| Genio militar | 2 / 4 | Por definir |
 | Oriental | 3 / 6 | 15% / 35% de probabilidad de esquivar ataques |
 | Occidental | 3 / 6 | 15% / 35% de golpe crítico (× 1.5 de daño) |
 
@@ -123,4 +123,5 @@ Gana el jugador que deja al otro en 0 de vida. Botón "Jugar de nuevo" crea una 
 
 - [ ] Stats base por costo (vida, ataque, velocidad, rango, armadura, maná): se definen en la Fase 2.
 - [ ] Tooltips (Fase 6): Gengis Kan e Isabel la Católica llevan un dato histórico breve y honesto (conquistas y masacres; Inquisición y expulsión de los judíos en 1492).
+- [ ] Bonus de Genio militar: por definir.
 - [ ] Guerrero tiene 3 personajes y los otros roles 4; si hace falta, sumar uno en el roadmap.
