@@ -1,4 +1,4 @@
-# Chesstoric — Documento de diseño (v0.11)
+# Chesstoric — Documento de diseño (v0.12)
 
 > Fase 1. Una página con las reglas del MVP. Los números son un punto de partida: se ajustan jugando.
 
@@ -54,7 +54,7 @@ Cada personaje tiene puntos de Tecnología según su era: **Antigüedad 0, Medie
 | Personaje | Costo | Era | Rol | Origen | Habilidad |
 |---|---|---|---|---|---|
 | Guan Yu | 1 | Antigüedad | Guerrero | Oriental | Guadaña del Dragón: golpe en arco a enemigos adyacentes |
-| Aníbal | 1 | Antigüedad | Genio militar | Mítico | Elefante de guerra: carga en línea recta y aturde 1 s al primer enemigo que golpea |
+| Aníbal | 1 | Antigüedad | Genio militar | Mítico | Media luna (Cannas): los aliados cercanos rodean a su objetivo y todos le hacen +30% de daño por 3 s |
 | Isabel la Católica | 1 | Medieval | Sabio | Occidental | Reina de Castilla: cura al aliado con menos vida y le da +20 de armadura por 3 s |
 | William Wallace | 1 | Medieval | Héroe | Occidental | Corazón valiente: atrae a los enemigos cercanos y gana +30 de armadura por 3 s |
 | Juana de Arco | 2 | Medieval | Héroe | Occidental | Estandarte: escudo a aliados cercanos |
@@ -90,11 +90,25 @@ Se cuentan personajes **distintos** en el tablero. Los Míticos suman 1 a Orient
 | Héroe | 2 / 3 | +10 / +25 de armadura a Héroes |
 | Guerrero | 2 / 3 | +5 / +15 de daño de ataque a Guerreros |
 | Sabio | 2 / 4 | +3 / +8 de maná por segundo a Sabios |
-| Genio militar | 2 / 4 | Por definir |
+| Genio militar | 2 / 4 | Después de su maniobra, los Genios militares hacen +15% / +35% de daño por 4 s |
 | Oriental | 3 / 6 | 15% / 35% de probabilidad de esquivar ataques |
 | Occidental | 3 / 6 | 15% / 35% de golpe crítico (× 1.5 de daño) |
 
 Héroe y Guerrero tienen 3 personajes, por eso su umbral alto es 3; Sabio y Genio militar llegan al bonus alto con 4.
+
+## Maniobras de Genio militar
+
+Genio militar es el rol que ataca la retaguardia (parecido a un asesino), pero cada uno llega de una forma propia, basada en una táctica histórica. La **maniobra** es innata: ocurre al empezar cada combate aunque la sinergia no esté activa. La sinergia solo suma daño después de la maniobra.
+
+El objetivo de la maniobra es el **carry** enemigo: la unidad con más ataque × estrellas en las dos filas de atrás del rival (si no hay nadie atrás, la de más ataque × estrellas de todo el tablero).
+
+| Personaje | Maniobra | Efecto al inicio del combate |
+|---|---|---|
+| Aníbal | Cruce de los Alpes | Aparece por el borde lateral del tablero, en la casilla libre más cercana al carry, y lo ataca primero |
+| Julio César | Cruce del Rubicón | Avanza hasta quedar al lado del carry; los enemigos que estaban en su camino pierden 20 de armadura por 3 s |
+| Yi Sun-sin | Ala de grulla | Se coloca al costado del carry y los 2 aliados más cercanos a él ganan un escudo de 100 |
+| Solimán el Magnífico | Cañones de asedio | No se mueve: dispara al carry desde su lugar y le hace daño igual a 2 ataques |
+| Gengis Kan | Retirada fingida | Retrocede una casilla; el primer enemigo que lo alcanza queda aislado: recibe +50% de daño por 3 s. Después salta al carry |
 
 ## Estados especiales
 
@@ -138,5 +152,5 @@ Gana el jugador que deja al otro en 0 de vida. Botón "Jugar de nuevo" crea una 
 - [ ] Tooltips (Fase 6): Gengis Kan, Isabel la Católica y Martín Lutero llevan un dato histórico breve y honesto (conquistas y masacres; Inquisición y expulsión de los judíos en 1492; escritos antijudíos).
 - [ ] Aníbal quedó en costo 1 para mantener la distribución; ser Mítico lo hace fuerte para ese costo. Revisar jugando.
 - [ ] Ajustar umbrales de origen si los Míticos los vuelven demasiado fáciles (hoy 3 / 6, con 9 personajes por origen).
-- [ ] Bonus de Genio militar: por definir.
+- [ ] Genio militar tiene 5 personajes con salto a la retaguardia: revisar jugando que no sea demasiado fuerte al inicio del combate.
 - [ ] Genio militar tiene 5 personajes y Héroe y Guerrero 3; si hace falta, rebalancear en el roadmap.
