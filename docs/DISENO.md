@@ -1,4 +1,4 @@
-# Chesstoric — Documento de diseño (v0.7)
+# Chesstoric — Documento de diseño (v0.8)
 
 > Fase 1. Una página con las reglas del MVP. Los números son un punto de partida: se ajustan jugando.
 
@@ -75,8 +75,8 @@ Se cuentan personajes **distintos** en el tablero.
 | Medieval | 2 / 4 | +10% / +30% de velocidad de ataque |
 | Edad Moderna | 2 / 4 | +5 / +15 de maná por segundo |
 | Héroe | 2 / 4 | +200 / +450 de vida a Héroes |
-| Guerrero | 2 / 3 | +20% / +50% de daño de ataque a Guerreros |
-| Sabio | 2 / 4 | Habilidades +25% / +60% de poder |
+| Guerrero | 2 / 3 | +5 / +15 de daño de ataque a Guerreros |
+| Sabio | 2 / 4 | +3 / +8 de maná por segundo a Sabios |
 | Genio militar | 2 / 4 | Empiezan el combate con 30 / 60 de maná |
 | Oriental | 3 / 6 | 15% / 35% de probabilidad de esquivar ataques |
 | Occidental | 3 / 6 | 15% / 35% de golpe crítico (× 1.5 de daño) |
