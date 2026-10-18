@@ -1,4 +1,4 @@
-# Chesstoric — Documento de diseño (v1.0)
+# Chesstoric — Documento de diseño (v1.1)
 
 > Fase 1. Una página con las reglas del MVP. Los números son un punto de partida: se ajustan jugando.
 
@@ -27,7 +27,7 @@ Compro personajes, los ubico, pelean solos, gano oro, repito hasta que un jugado
 ## Ronda
 
 1. **Planificación:** comprar, vender, refrescar, subir de nivel, mover unidades.
-2. **Combate:** automático, máximo 30 s. Daño = ataque × 100 / (100 + armadura). Maná: +10 al atacar, +5 al recibir; maná llena → habilidad.
+2. **Combate:** automático, máximo 30 s. Daño = ataque × 100 / (100 + armadura). **Determinación** (el recurso de las habilidades): +10 al atacar, +5 al recibir daño; con la Determinación llena lanza su habilidad y vuelve a 0.
 3. **Resultado:** el perdedor recibe daño = 2 + suma de estrellas de las unidades rivales vivas. Cada 5 rondas sube el daño base.
 4. **Ingreso:** 5 base + interés (+1 cada 10 de oro, máx +5) + racha (2-3 = +1, 4 = +2, 5+ = +3) + 1 si ganó.
 
@@ -41,7 +41,7 @@ Cada personaje tiene cuatro rasgos: una era, **dos roles** y un origen.
 - **Roles (dos por personaje):** Héroe, Guerrero, Sabio, Genio militar. Cada personaje suma a las sinergias de sus dos roles.
 - **Origen:** Oriental, Occidental o **Mítico** (América cuenta como Occidente). Un personaje Mítico cuenta a la vez como Oriental y como Occidental para las sinergias de origen.
 
-Los personajes de costo 5 tienen además un **rasgo único** propio (ver más abajo).
+Cada personaje tiene además una **pasiva histórica** propia, siempre activa (ver más abajo).
 
 Balance del elenco:
 
@@ -76,12 +76,29 @@ Cada personaje tiene puntos de Tecnología según su era: **Antigüedad 0, Medie
 
 Distribución por costo: 4 / 3 / 3 / 3 / 2 (un costo 5 de cada origen).
 
-**Rasgos únicos de costo 5** (siempre activos, no se combinan con nadie):
+## Pasivas históricas
 
-| Personaje | Rasgo único | Efecto |
-|---|---|---|
-| Gengis Kan | Gran Kan | Cada vez que muere un enemigo, todos los aliados ganan +5% de velocidad de ataque hasta el fin del combate |
-| René Descartes | Duda metódica | La primera habilidad enemiga que lo afecta en cada combate se anula |
+Cada personaje tiene una pasiva basada en un hecho real de su vida. Está siempre activa, no depende de sinergias y su peso crece con el costo: las de costo 1 y 2 son chicas o condicionales, las de 3 y 4 medianas, y las de costo 5 definen la partida.
+
+| Personaje | Costo | Pasiva | Efecto | Tipo | Base histórica |
+|---|---|---|---|---|---|
+| Guan Yu | 1 | Juramento del Jardín de Melocotones | La primera vez en el combate que un aliado adyacente baja del 30% de vida, Guan Yu gana +20% de daño por 4 s | Daño | Su lealtad jurada a Liu Bei y Zhang Fei |
+| Aníbal | 1 | Cruce de los Alpes | Si empieza el combate en una columna lateral, arranca con 30 de Determinación | Táctica | Atacó a Roma por donde nadie lo esperaba |
+| Isabel la Católica | 1 | Patrona del Nuevo Mundo | Cada 3 rondas ganadas con ella en el tablero, +1 de oro | Economía | Financió el viaje de Colón |
+| William Wallace | 1 | Libertad | Al bajar del 50% de vida gana +25% de velocidad de ataque hasta el fin del combate | Daño | Resistencia escocesa en Stirling contra un ejército mayor |
+| Juana de Arco | 2 | Mártir | Al morir, todos los aliados ganan 20 de Determinación | Soporte | Su muerte se volvió símbolo para Francia |
+| Confucio | 2 | Maestro | Los aliados adyacentes ganan +2 de Determinación por segundo | Soporte | Maestro de discípulos durante toda su vida |
+| Miyamoto Musashi | 2 | Invicto en duelos | Cada vez que derrota a un enemigo, recupera 15% de su vida | Sostén | Ganó sus más de 60 duelos |
+| Saladino | 3 | Caballerosidad | Cuando derrota a un enemigo, el aliado con menos vida recupera 10% de su vida | Soporte | Envió médicos y caballos a su rival, Ricardo Corazón de León |
+| Yi Sun-sin | 3 | Myeongnyang | Si su equipo tiene menos unidades vivas que el rival, los aliados reciben 15% menos daño | Defensa | Venció con 13 barcos a una flota de más de 130 |
+| Martín Lutero | 3 | Aquí estoy | No puede ser aturdido, silenciado ni desplazado | Defensa | Se negó a retractarse en la Dieta de Worms |
+| Boudica | 4 | Venganza de los icenos | +5% de daño por cada aliado que muere en el combate (máximo +25%) | Daño | Su rebelión nació de vengar a su familia y su pueblo |
+| Julio César | 4 | Disciplina romana | Los aliados en su misma fila ganan +10 de armadura | Defensa | Las legiones en formación cerrada |
+| Solimán el Magnífico | 4 | Mecenas | Los Sabios aliados ganan +2 de Determinación por segundo | Soporte | Protegió a artistas, juristas y arquitectos como Sinan |
+| Gengis Kan | 5 | Gran Kan | Cada vez que muere un enemigo, todos los aliados ganan +5% de velocidad de ataque hasta el fin del combate | Daño | El imperio crecía con cada victoria |
+| René Descartes | 5 | Duda metódica | La primera habilidad enemiga que lo afecta en cada combate se anula | Defensa | Dudar de todo como método |
+
+**Balance de las pasivas:** 4 de daño, 4 de defensa, 4 de soporte, 1 de sostén, 1 de táctica y 1 de economía. Cada rol tiene pasivas de al menos tres tipos distintos, así que ninguna estrategia acumula todo el daño o toda la defensa. Las dos que dan Determinación a aliados (Confucio y Solimán) no se suman sobre el mismo aliado: si un Sabio es adyacente a Confucio, recibe solo la mayor.
 
 ## Sinergias
 
@@ -94,7 +111,7 @@ Se cuentan personajes **distintos** en el tablero. Cada personaje suma a sus dos
 | Edad Moderna | 2 / 4 | +10 / +25 de Tecnología a todo el equipo |
 | Héroe | 2 / 4 / 6 | +10 / +25 / +45 de armadura a Héroes |
 | Guerrero | 2 / 4 / 6 | +5 / +15 / +30 de daño de ataque a Guerreros |
-| Sabio | 2 / 4 / 6 | +3 / +8 / +15 de maná por segundo a Sabios |
+| Sabio | 2 / 4 / 6 | +3 / +8 / +15 de Determinación por segundo a Sabios |
 | Genio militar | 2 / 4 / 6 | Informe de batalla / Inteligencia / Contraespionaje (ver abajo) |
 | Oriental | 3 / 6 | 15% / 35% de probabilidad de esquivar ataques |
 | Occidental | 3 / 6 | 15% / 35% de golpe crítico (× 1.5 de daño) |
@@ -121,7 +138,7 @@ Genio militar no da stats: da **información** durante la planificación. Solo f
 
 **Desterrado** (habilidad de René Descartes):
 
-- La unidad sale del tablero durante la duración: no ataca, no se mueve, no gana maná, no recibe daño y no puede ser objetivo.
+- La unidad sale del tablero durante la duración: no ataca, no se mueve, no gana Determinación, no recibe daño y no puede ser objetivo.
 - Mientras está desterrada **no cuenta para las sinergias de su equipo**. Las sinergias de ese equipo se recalculan al momento: si con ella llegaban a un umbral y sin ella no, el bonus se pierde hasta que vuelva.
 - Al terminar vuelve a su casilla, o a la casilla libre más cercana si está ocupada, y las sinergias se recalculan de nuevo.
 - Si todas las unidades vivas de un equipo están desterradas, el combate sigue corriendo hasta que vuelvan o se acabe el tiempo.
@@ -155,7 +172,9 @@ Gana el jugador que deja al otro en 0 de vida. Botón "Jugar de nuevo" crea una 
 
 ## Decisiones abiertas
 
-- [ ] Stats base por costo (vida, ataque, velocidad, rango, armadura, maná): se definen en la Fase 2.
+- [ ] Lutero ignora aturdimientos y desplazamientos pero sí puede ser desterrado por Descartes: confirmar que se entienda en el tooltip.
+- [ ] Isabel es la única fuente de oro extra del juego: vigilar que no la vuelva obligatoria en el early game.
+- [ ] Stats base por costo (vida, ataque, velocidad, rango, armadura, Determinación): se definen en la Fase 2.
 - [ ] Tooltips (Fase 6): Gengis Kan, Isabel la Católica y Martín Lutero llevan un dato histórico breve y honesto (conquistas y masacres; Inquisición y expulsión de los judíos en 1492; escritos antijudíos).
 - [ ] Aníbal quedó en costo 1 para mantener la distribución; ser Mítico lo hace fuerte para ese costo. Revisar jugando.
 - [ ] Ajustar umbrales de origen si los Míticos los vuelven demasiado fáciles (hoy 3 / 6, con 9 personajes por origen).
