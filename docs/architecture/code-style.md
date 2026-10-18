@@ -14,8 +14,8 @@
 
 | Config | Tool | Enforced by |
 |---|---|---|
-| `tsconfig.json` | TypeScript 5.8 (`strict`, `noUnusedLocals`, `noUnusedParameters`, `noFallthroughCasesInSwitch`, `verbatimModuleSyntax`) | `npm run build` (`tsc && vite build`); no CI, no hooks |
-| `package.json` | Vitest (`npm test`) | manual run only; no CI |
+| `tsconfig.json` | TypeScript 5.8 (`strict`, `noUnusedLocals`, `noUnusedParameters`, `noFallthroughCasesInSwitch`, `verbatimModuleSyntax`) | `npm run build` (`tsc && vite build`); CI (`.github/workflows/ci.yml`) |
+| `package.json` | Vitest (`npm test`), Playwright (`npm run e2e`) | CI (`.github/workflows/ci.yml`) |
 
 No linter or formatter config (ESLint, Prettier, Biome, EditorConfig) exists; formatting rules below are observed.
 
@@ -26,7 +26,8 @@ No linter or formatter config (ESLint, Prettier, Biome, EditorConfig) exists; fo
 | TypeScript | `~5.8.3` (`package.json`) | `src/`, `tests/` |
 | Phaser 3 | `^3.90.0` | `src/main.ts`, `src/ui/` only |
 | Vite | `^7.0.0` | build / dev server (`index.html` entry) |
-| Vitest | `^3.2.4` | `tests/` |
+| Vitest | `^5.0.5` | `tests/` |
+| Playwright | `^1.64.1` | `e2e/` |
 
 ## Project structure
 

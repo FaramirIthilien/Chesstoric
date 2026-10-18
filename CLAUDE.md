@@ -1,0 +1,41 @@
+# CLAUDE.md
+
+Chesstoric: auto-battler en el navegador con personajes históricos.
+
+## Stack
+
+- TypeScript 5.8 (`strict`), Vite 7, Phaser 3.
+- Vitest 5 para tests unitarios (`tests/`), Playwright para tests e2e (`e2e/`).
+- Node.js 22.12+ (ver `.nvmrc`).
+
+## Comandos
+
+| Comando | Qué hace |
+|---|---|
+| `npm run dev` | Levanta el juego en http://localhost:5173 |
+| `npm run build` | Chequeo de tipos (`tsc`) + build de producción |
+| `npm run test:run` | Tests unitarios una vez (`npm test` = modo watch) |
+| `npm run coverage` | Tests + cobertura de `src/core` |
+| `npm run e2e` | Tests e2e (levanta Vite solo) |
+
+Antes de dar un cambio por terminado: `npm run build`, `npm run test:run` y `npm run e2e` deben pasar. CI (`.github/workflows/ci.yml`) corre lo mismo.
+
+## Estructura y reglas
+
+- `src/core/`: reglas del juego en TypeScript puro. **Nunca importa Phaser.** El estado es data serializable descrita con interfaces; no hay clases.
+- `src/core/data/`: datos estáticos (personajes, rasgos) con helpers de búsqueda.
+- `src/ui/scenes/`: escenas de Phaser. Solo dibujan el estado de `core/` y llaman a sus funciones.
+- `src/main.ts`: solo configura Phaser y registra escenas.
+- `tests/units.test.ts` congela el balance del elenco de `docs/DISENO.md`. Si cambiás un personaje a propósito, actualizá el test.
+
+## Convenciones
+
+- Identificadores en inglés; textos, comentarios y títulos de tests en español.
+- Términos del juego → código: Gloria = `glory`, Determinación = `resolve`, Tecnología = `tech`.
+- Ids y literales de dominio en minúscula, sin tildes, kebab-case (`'guan-yu'`, `'antiguedad'`).
+- Named exports, `import type` para tipos, imports relativos sin extensión.
+- Detalle completo: [docs/architecture/code-style.md](docs/architecture/code-style.md). Decisiones: `NOTAS.md`. Diseño: `docs/DISENO.md`.
+
+## Flujo de ramas
+
+Los cambios van primero a `Dev`. Pasan a `main` solo después de revisarlos.
