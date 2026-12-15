@@ -1,5 +1,5 @@
 import { GameObjects, Scene } from 'phaser';
-import type { Era, GameState, Position, UnitInstance } from '../../core/types';
+import type { Era, GameState, Position, Rank, UnitInstance } from '../../core/types';
 import { getUnit } from '../../core/data/units';
 import { TRAITS } from '../../core/data/traits';
 import {
@@ -10,6 +10,7 @@ import {
   SHOP_SIZE,
   XP_BUY_COST,
   eternityLabel,
+  rankLabel,
 } from '../../core/data/rules';
 import { createGame } from '../../core/game';
 import { allUnits, canMoveUnit, moveUnit } from '../../core/board';
@@ -67,6 +68,7 @@ export class PlanningScene extends Scene {
   private message!: GameObjects.Text;
   private sellZone!: GameObjects.Rectangle;
   private sellHint!: GameObjects.Text;
+  private info!: GameObjects.Text;
 
   constructor() {
     super('PlanningScene');
@@ -167,6 +169,10 @@ export class PlanningScene extends Scene {
     this.button(1060, 140, `Refrescar (${REROLL_COST})`, () => this.onReroll());
     this.button(1060, 200, `Subir de Eternidad (${XP_BUY_COST})`, () => this.onBuyXp());
 
+    this.info = this.add
+      .text(640, BENCH_Y + CELL + 14, '', { fontFamily: FONT, fontSize: '16px', color: TEXT })
+      .setOrigin(0.5, 0);
+
     this.message = this.add
       .text(640, SHOP_Y - 26, '', { fontFamily: FONT, fontSize: '18px', color: '#e0806a' })
       .setOrigin(0.5);
@@ -253,18 +259,21 @@ export class PlanningScene extends Scene {
       .circle(0, 0, TOKEN_RADIUS, ERA_COLOR[def.era])
       .setStrokeStyle(3, COST_COLOR[def.cost]);
     const label = this.add
-      .text(0, -3, initials(def.name), { fontFamily: FONT, fontSize: '20px', color: '#ffffff' })
+      .text(0, -6, initials(def.name), { fontFamily: FONT, fontSize: '20px', color: '#ffffff' })
       .setOrigin(0.5);
-    const stars = this.add
-      .text(0, 17, '★'.repeat(unit.stars), { fontFamily: FONT, fontSize: '12px', color: '#ffe08a' })
-      .setOrigin(0.5);
-    const token = this.add.container(x, y, [circle, label, stars]).setSize(CELL - 8, CELL - 8);
+    const chevrons = this.drawChevrons(unit.rank);
+    const token = this.add.container(x, y, [circle, label, chevrons]).setSize(CELL - 8, CELL - 8);
     token.setInteractive({ draggable: true, useHandCursor: true });
+    const title = `${def.name} · ${rankLabel(unit.rank)}`;
 
+    token.on('pointerover', () => this.info.setText(title));
+    token.on('pointerout', () => this.info.setText(''));
     token.on('dragstart', () => {
       token.setDepth(10);
       this.sellZone.setFillStyle(0x5a2a22, 0.85);
-      this.sellHint.setText(`Soltá acá para vender (+${sellValue(unit)} de Lealtad)`).setVisible(true);
+      this.sellHint
+        .setText(`Soltá acá para vender a ${title} (+${sellValue(unit)} de Lealtad)`)
+        .setVisible(true);
     });
     token.on('drag', (_pointer: unknown, dragX: number, dragY: number) => token.setPosition(dragX, dragY));
     token.on('dragend', () => {
@@ -273,6 +282,25 @@ export class PlanningScene extends Scene {
       this.onDrop(unit, token.x, token.y);
     });
     this.track(token);
+  }
+
+  /** Galones del rango: 1 para Milicia, 2 para Soldado, 3 para Élite (dorados). */
+  private drawChevrons(rank: Rank): GameObjects.Graphics {
+    const g = this.add.graphics();
+    const color = rank === 3 ? 0xffe28a : 0xffffff;
+    // Primero un trazo oscuro más grueso, para que se lean sobre fichas de cualquier color.
+    for (const [width, stroke] of [[5, 0x1d1a16], [2.5, color]] as const) {
+      g.lineStyle(width, stroke, 1);
+      for (let i = 0; i < rank; i++) {
+        const top = 9 + i * 5;
+        g.beginPath();
+        g.moveTo(-8, top + 5);
+        g.lineTo(0, top);
+        g.lineTo(8, top + 5);
+        g.strokePath();
+      }
+    }
+    return g;
   }
 
   private drawCard(defId: string | null, slot: number): void {

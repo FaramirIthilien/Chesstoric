@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import type { GameState } from '../src/core/types';
 
-// Checkpoint de la Fase 3: reclutar 3 copias, verlas fusionarse en una de ★★ y ubicarla en el
+// Checkpoint de la Fase 3: reclutar 3 copias, verlas fusionarse en una de Soldado y ubicarla en el
 // tablero, todo con clics y arrastres sobre el canvas.
 
 // Coordenadas del juego (1280 × 720), las mismas que usa PlanningScene.
@@ -50,11 +50,11 @@ test('reclutar desde la tienda cobra Lealtad y pone la unidad en la banca', asyn
   await click(page, SHOP_CARD(0));
   const after = await readState(page);
   expect(after.player.loyalty).toBeLessThan(before.player.loyalty);
-  expect(after.player.bench[0]).toMatchObject({ defId: card, stars: 1 });
+  expect(after.player.bench[0]).toMatchObject({ defId: card, rank: 1 });
   expect(after.player.shop[0]).toBeNull();
 });
 
-test('3 copias se fusionan en ★★ y la unidad se puede llevar al tablero', async ({ page }) => {
+test('3 copias de Milicia se fusionan en un Soldado y la unidad se puede llevar al tablero', async ({ page }) => {
   await page.evaluate(() => {
     const scene = (window as unknown as WithGame).chesstoric.scene.getScene('PlanningScene');
     const s = scene.state;
@@ -67,13 +67,13 @@ test('3 copias se fusionan en ★★ y la unidad se puede llevar al tablero', as
   for (const slot of [0, 1, 2]) await click(page, SHOP_CARD(slot));
   let state = await readState(page);
   expect(state.player.loyalty).toBe(0);
-  expect(state.player.bench[0]).toMatchObject({ defId: 'guan-yu', stars: 2 });
+  expect(state.player.bench[0]).toMatchObject({ defId: 'guan-yu', rank: 2 });
   expect(state.player.bench.filter((u) => u !== null)).toHaveLength(1);
 
   await drag(page, BENCH_SLOT(0), BOARD_CELL(1, 3));
   state = await readState(page);
   expect(state.player.board).toEqual([
-    expect.objectContaining({ defId: 'guan-yu', stars: 2, position: { row: 1, col: 3 } }),
+    expect.objectContaining({ defId: 'guan-yu', rank: 2, position: { row: 1, col: 3 } }),
   ]);
 });
 

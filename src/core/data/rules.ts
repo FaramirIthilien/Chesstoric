@@ -1,4 +1,4 @@
-import type { Cost } from '../types';
+import type { Cost, Rank } from '../types';
 
 // Números base de docs/DISENO.md (Reglas base y Tienda). Balancear = editar acá.
 
@@ -37,6 +37,14 @@ export const SHOP_ODDS: readonly (readonly [number, number, number, number, numb
   [30, 35, 25, 9, 1],
   [20, 30, 30, 15, 5],
 ];
+
+/** Nombre de cada rango. Reemplazan a las estrellas de TFT. */
+export const RANK_NAMES: Readonly<Record<Rank, string>> = { 1: 'Milicia', 2: 'Soldado', 3: 'Élite' };
+
+/** Cómo se lee el rango al lado del nombre: "de Milicia", "Soldado", "de Élite". */
+export function rankLabel(rank: Rank): string {
+  return rank === 2 ? RANK_NAMES[2] : `de ${RANK_NAMES[rank]}`;
+}
 
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
 

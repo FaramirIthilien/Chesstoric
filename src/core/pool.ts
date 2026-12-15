@@ -1,4 +1,4 @@
-import type { Pool, Stars } from './types';
+import type { Pool, Rank } from './types';
 import { UNITS, getUnit } from './data/units';
 import { POOL_COPIES } from './data/rules';
 
@@ -9,9 +9,9 @@ export function createPool(): Pool {
   return Object.fromEntries(UNITS.map((u) => [u.id, POOL_COPIES[u.cost]]));
 }
 
-/** Copias de 1 estrella que representa una unidad (★ = 1, ★★ = 3, ★★★ = 9). */
-export function copiesForStars(stars: Stars): number {
-  return 3 ** (stars - 1);
+/** Copias de Milicia que representa una unidad (Milicia = 1, Soldado = 3, Élite = 9). */
+export function copiesForRank(rank: Rank): number {
+  return 3 ** (rank - 1);
 }
 
 export function takeFromPool(pool: Pool, defId: string, amount = 1): Pool {

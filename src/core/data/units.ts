@@ -2,7 +2,7 @@ import type { Stats, UnitDefinition } from '../types';
 
 // Los 15 personajes del MVP (docs/DISENO.md v1.3).
 //
-// Cómo salen los stats base (1 estrella), para que balancear sea editar números:
+// Cómo salen los stats base (rango Milicia), para que balancear sea editar números:
 //   1. Costo:  vida / ataque / velocidad = 1: 550/45/0.65 · 2: 650/50/0.70 · 3: 750/60/0.75
 //                                          4: 900/70/0.80 · 5: 1050/85/0.85
 //   2. Rol principal (el primero de `roles`):
@@ -319,8 +319,8 @@ export const UNITS: readonly UnitDefinition[] = [
   },
 ];
 
-/** Multiplicador de vida y ataque por estrellas. */
-export const STAR_MULTIPLIER: Readonly<Record<1 | 2 | 3, number>> = { 1: 1, 2: 1.8, 3: 3.2 };
+/** Multiplicador de vida y ataque por rango (Milicia, Soldado, Élite). */
+export const RANK_MULTIPLIER: Readonly<Record<1 | 2 | 3, number>> = { 1: 1, 2: 1.8, 3: 3.2 };
 
 const BY_ID = new Map(UNITS.map((u) => [u.id, u]));
 

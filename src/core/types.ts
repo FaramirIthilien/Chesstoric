@@ -8,6 +8,7 @@
 //   Resiliencia   → resilience (medidor de hazañas de superación; se cobra en la Revancha)
 //   Retirada      → retreat    (rendirse en un combate)
 //   Olvido        → oblivion   (rendirse como jugador; también la 4.ª Retirada seguida)
+//   Rango         → rank       (Milicia, Soldado, Élite; reemplaza a las estrellas)
 //   Determinación → resolve    (recurso de las habilidades, el "maná")
 //   Tecnología    → tech     (potencia las habilidades: +1% por punto)
 
@@ -16,7 +17,8 @@ export type Role = 'heroe' | 'guerrero' | 'sabio' | 'genio';
 /** Mítico cuenta a la vez como Oriental y como Occidental. */
 export type Origin = 'oriental' | 'occidental' | 'mitico';
 export type Cost = 1 | 2 | 3 | 4 | 5;
-export type Stars = 1 | 2 | 3;
+/** Rango de una unidad: 1 = Milicia, 2 = Soldado, 3 = Élite. 3 iguales se fusionan en el siguiente. */
+export type Rank = 1 | 2 | 3;
 
 export type PassiveKind = 'dano' | 'defensa' | 'soporte' | 'sosten' | 'tactica' | 'economia';
 
@@ -59,7 +61,7 @@ export type Position = { row: number; col: number } | { bench: number };
 export interface UnitInstance {
   instanceId: string;
   defId: string;
-  stars: Stars;
+  rank: Rank;
   position: Position;
 }
 

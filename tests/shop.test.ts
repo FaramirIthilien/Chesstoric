@@ -9,10 +9,11 @@ import {
   STARTING_LOYALTY,
   XP_TO_NEXT,
   eternityLabel,
+  rankLabel,
 } from '../src/core/data/rules';
 import { createGame } from '../src/core/game';
 import { allUnits, canMoveUnit, moveUnit } from '../src/core/board';
-import { copiesForStars } from '../src/core/pool';
+import { copiesForRank } from '../src/core/pool';
 import {
   addXp,
   buyUnit,
@@ -66,13 +67,21 @@ function totalCopies(state: GameState, defId: string): number {
   const inShop = state.player.shop.filter((c) => c === defId).length;
   const owned = allUnits(state.player)
     .filter((u) => u.defId === defId)
-    .reduce((sum, u) => sum + copiesForStars(u.stars), 0);
+    .reduce((sum, u) => sum + copiesForRank(u.rank), 0);
   return state.pool[defId] + inShop + owned;
 }
 
 describe('reglas', () => {
   it('cada fila de probabilidades suma 100', () => {
     for (const row of SHOP_ODDS) expect(row.reduce((a, b) => a + b, 0)).toBe(100);
+  });
+
+  it('los rangos son Milicia, Soldado y Élite', () => {
+    expect([1, 2, 3].map((r) => rankLabel(r as 1 | 2 | 3))).toEqual([
+      'de Milicia',
+      'Soldado',
+      'de Élite',
+    ]);
   });
 
   it('la Eternidad se muestra en números romanos', () => {
@@ -157,7 +166,7 @@ describe('reclutar y vender', () => {
     const after = buyUnit(game, 0);
     expect(after.player.loyalty).toBe(2);
     expect(after.player.shop[0]).toBeNull();
-    expect(after.player.bench[0]).toMatchObject({ defId: 'saladino', stars: 1, position: { bench: 0 } });
+    expect(after.player.bench[0]).toMatchObject({ defId: 'saladino', rank: 1, position: { bench: 0 } });
   });
 
   it('no se puede reclutar sin Lealtad suficiente', () => {
@@ -165,18 +174,18 @@ describe('reclutar y vender', () => {
     expect(canBuyUnit(game, 0)).toBe('Reclutar a René Descartes cuesta 5 de Lealtad');
   });
 
-  it('3 copias iguales se fusionan en una de 2 estrellas (checkpoint de la Fase 3)', () => {
+  it('3 copias iguales se fusionan en una de Soldado (checkpoint de la Fase 3)', () => {
     const after = buyTimes(gameWith([null, null, null, null, null]), 'guan-yu', 3);
     const units = allUnits(after.player);
     expect(units).toHaveLength(1);
-    expect(units[0]).toMatchObject({ defId: 'guan-yu', stars: 2, position: { bench: 0 } });
+    expect(units[0]).toMatchObject({ defId: 'guan-yu', rank: 2, position: { bench: 0 } });
   });
 
-  it('9 copias terminan en una de 3 estrellas (la fusión se encadena)', () => {
+  it('9 copias terminan en una de Élite (la fusión se encadena)', () => {
     const after = buyTimes(gameWith([null, null, null, null, null]), 'wallace', 9);
     const units = allUnits(after.player);
     expect(units).toHaveLength(1);
-    expect(units[0].stars).toBe(3);
+    expect(units[0].rank).toBe(3);
   });
 
   it('la fusión queda en el tablero si una de las copias estaba ahí', () => {
@@ -184,7 +193,7 @@ describe('reclutar y vender', () => {
     game = moveUnit(game, game.player.bench[1]!.instanceId, { row: 2, col: 3 });
     const after = buyTimes(game, 'anibal', 1);
     expect(after.player.board).toHaveLength(1);
-    expect(after.player.board[0]).toMatchObject({ stars: 2, position: { row: 2, col: 3 } });
+    expect(after.player.board[0]).toMatchObject({ rank: 2, position: { row: 2, col: 3 } });
     expect(after.player.bench.every((slot) => slot === null)).toBe(true);
   });
 
@@ -201,10 +210,10 @@ describe('reclutar y vender', () => {
 
     const after = buyTimes(game, 'isabel', 1);
     const isabels = allUnits(after.player).filter((u) => u.defId === 'isabel');
-    expect(isabels).toEqual([expect.objectContaining({ stars: 2 })]);
+    expect(isabels).toEqual([expect.objectContaining({ rank: 2 })]);
   });
 
-  it('vender da costo × estrellas y devuelve todas las copias al pool', () => {
+  it('vender da costo × rango y devuelve todas las copias al pool', () => {
     const game = buyTimes(gameWith([null, null, null, null, null], 10), 'confucio', 3);
     const merged = allUnits(game.player)[0];
     const after = sellUnit(game, merged.instanceId);

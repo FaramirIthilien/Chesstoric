@@ -1,4 +1,4 @@
-# Chesstoric — Documento de diseño (v1.4)
+# Chesstoric — Documento de diseño (v1.5)
 
 > Fase 1. Una página con las reglas del MVP. Los números son un punto de partida: se ajustan jugando.
 
@@ -22,15 +22,15 @@ Compro personajes, los ubico, pelean solos, gano Lealtad, repito hasta que un ju
 | Eternidad inicial / máxima | I / VIII |
 | XP | +2 gratis por ronda; comprar 4 XP cuesta 4 de Lealtad |
 | XP para subir (Eternidad I→II … VII→VIII) | 2, 6, 10, 20, 36, 48, 72 |
-| Estrellas | 3 copias iguales → 1 de una estrella más (encadenable) |
-| Escalado de estrellas | ★★ = vida y ataque × 1.8 · ★★★ = × 3.2 |
-| Vender | devuelve costo × estrellas |
+| Rangos | **Milicia → Soldado → Élite**: 3 copias iguales del mismo rango → 1 del rango siguiente (encadenable). En pantalla, 1, 2 o 3 galones |
+| Escalado de rango | Soldado = vida y ataque × 1.8 · Élite = × 3.2 |
+| Vender | devuelve costo × rango (Milicia 1, Soldado 2, Élite 3) |
 
 ## Ronda
 
 1. **Planificación:** reclutar, vender, refrescar, subir de Eternidad, mover unidades, cobrar Gloria o elegir la Retirada.
 2. **Combate:** automático, máximo 30 s. Daño = ataque × 100 / (100 + armadura). **Determinación** (el recurso de las habilidades): +10 al atacar, +5 al recibir daño; con la Determinación llena lanza su habilidad y vuelve a 0.
-3. **Resultado:** el perdedor recibe daño = 2 + suma de estrellas de las unidades rivales vivas. Cada 5 rondas sube el daño base. Después se calculan las **hazañas** de Gloria y Resiliencia (ver abajo).
+3. **Resultado:** el perdedor recibe daño = 2 + suma de rangos de las unidades rivales vivas (Milicia 1, Soldado 2, Élite 3). Cada 5 rondas sube el daño base. Después se calculan las **hazañas** de Gloria y Resiliencia (ver abajo).
 4. **Ingreso:** 5 de Lealtad + 1 si ganó. No hay interés por ahorro ni bonus automático por racha: la economía extra sale de Gloria y Resiliencia.
 
 Rondas 1 a 3 contra **bandidos** fijos; desde la ronda 4, contra el rival de IA.
@@ -179,7 +179,7 @@ Genio militar no da stats: da **información** durante la planificación. Solo f
 
 | Umbral | Efecto en la fase de planificación |
 |---|---|
-| 2 | **Informe de batalla:** ves la formación con la que ese rival peleó contra vos la última vez (unidades, estrellas y posiciones) |
+| 2 | **Informe de batalla:** ves la formación con la que ese rival peleó contra vos la última vez (unidades, rangos y posiciones) |
 | 4 | **Inteligencia:** además ves qué unidades compró, vendió o mejoró desde ese combate (sin sus posiciones nuevas) |
 | 6 | **Contraespionaje:** el rival no recibe informes sobre vos, aunque tenga Genio militar activo |
 

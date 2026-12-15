@@ -1,7 +1,7 @@
 import type { GameState, PlayerState, Position, UnitInstance } from './types';
 import { BENCH_SIZE, BOARD_COLS, BOARD_ROWS } from './data/rules';
 
-// Banca, tablero y fusión de estrellas. Todas las funciones devuelven estado nuevo.
+// Banca, tablero y fusión de rangos. Todas las funciones devuelven estado nuevo.
 
 /** Banca temporal para una unidad recién comprada con la banca llena (se fusiona enseguida). */
 export const TEMP_BENCH = -1;
@@ -93,8 +93,8 @@ export function moveUnit(state: GameState, instanceId: string, to: Position): Ga
 }
 
 /**
- * Junta 3 copias iguales (mismo personaje y mismas estrellas) en 1 de una estrella más.
- * Se repite mientras haya algo para fusionar, así tres de ★★ terminan en una de ★★★.
+ * Junta 3 copias iguales (mismo personaje y mismo rango) en 1 del rango siguiente.
+ * Se repite mientras haya algo para fusionar: tres Soldados terminan en una unidad de Élite.
  * La unidad fusionada queda donde estaba la primera copia del tablero, o la de la banca más a la
  * izquierda, y conserva su instanceId.
  * `incoming` es una unidad recién comprada que todavía no tiene lugar (banca llena, posición
@@ -110,7 +110,7 @@ export function mergeUnits(player: PlayerState, incoming: UnitInstance | null = 
     units = units
       .filter((u) => !goneIds.has(u.instanceId))
       .map((u) =>
-        u.instanceId === keep.instanceId ? { ...u, stars: (u.stars + 1) as 2 | 3 } : u,
+        u.instanceId === keep.instanceId ? { ...u, rank: (u.rank + 1) as 2 | 3 } : u,
       );
   }
 }
@@ -118,8 +118,8 @@ export function mergeUnits(player: PlayerState, incoming: UnitInstance | null = 
 function findMergeGroup(units: readonly UnitInstance[]): UnitInstance[] | null {
   const groups = new Map<string, UnitInstance[]>();
   for (const unit of units) {
-    if (unit.stars === 3) continue;
-    const key = `${unit.defId}:${unit.stars}`;
+    if (unit.rank === 3) continue;
+    const key = `${unit.defId}:${unit.rank}`;
     groups.set(key, [...(groups.get(key) ?? []), unit]);
   }
   for (const group of groups.values()) {

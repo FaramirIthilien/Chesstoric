@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { STAR_MULTIPLIER, UNITS, getUnit } from '../src/core/data/units';
+import { RANK_MULTIPLIER, UNITS, getUnit } from '../src/core/data/units';
 import { TECH_BY_ERA, TRAITS } from '../src/core/data/traits';
 import { activeTier, countTraits } from '../src/core/synergies';
 import type { Cost, Era, Role } from '../src/core/types';
@@ -127,7 +127,7 @@ describe('constantes', () => {
     expect(TECH_BY_ERA.medieval).toBeLessThan(TECH_BY_ERA.moderna);
   });
 
-  it('las estrellas escalan 1 / 1.8 / 3.2', () => {
-    expect(STAR_MULTIPLIER).toEqual({ 1: 1, 2: 1.8, 3: 3.2 });
+  it('los rangos escalan 1 / 1.8 / 3.2 (Milicia, Soldado, Élite)', () => {
+    expect(RANK_MULTIPLIER).toEqual({ 1: 1, 2: 1.8, 3: 3.2 });
   });
 });

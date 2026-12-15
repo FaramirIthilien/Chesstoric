@@ -9,7 +9,7 @@ import {
   XP_BUY_COST,
   XP_TO_NEXT,
 } from './data/rules';
-import { copiesForStars, returnToPool, takeFromPool } from './pool';
+import { copiesForRank, returnToPool, takeFromPool } from './pool';
 import { TEMP_BENCH, allUnits, firstFreeBenchSlot, findUnit, mergeUnits, withUnits } from './board';
 
 // Tienda: tirar cartas, reclutar, vender, refrescar y comprar XP de Eternidad.
@@ -85,9 +85,9 @@ export function reroll(state: GameState, random: Random): GameState {
   return rollShop({ ...state, player }, random);
 }
 
-/** ¿Comprar esta carta completaría una fusión? (tengo 2 copias de 1 estrella). */
+/** ¿Comprar esta carta completaría una fusión? (tengo 2 de Milicia). */
 function completesMerge(player: PlayerState, defId: string): boolean {
-  return allUnits(player).filter((u) => u.defId === defId && u.stars === 1).length >= 2;
+  return allUnits(player).filter((u) => u.defId === defId && u.rank === 1).length >= 2;
 }
 
 export function canBuyUnit(state: GameState, slot: number): string | null {
@@ -115,7 +115,7 @@ export function buyUnit(state: GameState, slot: number): GameState {
   const bought: UnitInstance = {
     instanceId: `u${state.nextInstanceId}`,
     defId,
-    stars: 1,
+    rank: 1,
     position: { bench: freeSlot ?? TEMP_BENCH },
   };
   const shop = p.shop.map((card, i) => (i === slot ? null : card));
@@ -127,9 +127,9 @@ export function buyUnit(state: GameState, slot: number): GameState {
   return { ...state, player, nextInstanceId: state.nextInstanceId + 1 };
 }
 
-/** Lealtad que devuelve vender una unidad: costo × estrellas. */
+/** Lealtad que devuelve vender una unidad: costo × rango. */
 export function sellValue(unit: UnitInstance): number {
-  return getUnit(unit.defId).cost * unit.stars;
+  return getUnit(unit.defId).cost * unit.rank;
 }
 
 export function canSellUnit(state: GameState, instanceId: string): string | null {
@@ -144,7 +144,7 @@ export function sellUnit(state: GameState, instanceId: string): GameState {
   const unit = findUnit(p, instanceId)!;
   const units = allUnits(p).filter((u) => u.instanceId !== instanceId);
   const player = withUnits({ ...p, loyalty: p.loyalty + sellValue(unit) }, units);
-  const pool = returnToPool(state.pool, unit.defId, copiesForStars(unit.stars));
+  const pool = returnToPool(state.pool, unit.defId, copiesForRank(unit.rank));
   return { ...state, pool, player };
 }
 
