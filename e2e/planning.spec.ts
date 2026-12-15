@@ -1,0 +1,87 @@
+import { expect, test, type Page } from '@playwright/test';
+import type { GameState } from '../src/core/types';
+
+// Checkpoint de la Fase 3: reclutar 3 copias, verlas fusionarse en una de ★★ y ubicarla en el
+// tablero, todo con clics y arrastres sobre el canvas.
+
+// Coordenadas del juego (1280 × 720), las mismas que usa PlanningScene.
+const SHOP_CARD = (slot: number) => ({ x: 191 + slot * 182 + 85, y: 648 });
+const BENCH_SLOT = (slot: number) => ({ x: 298 + slot * 76 + 38, y: 482 });
+const BOARD_CELL = (row: number, col: number) => ({ x: 374 + col * 76 + 38, y: 96 + row * 76 + 38 });
+
+type Scene = { state: GameState; loadState(state: GameState): void };
+type WithGame = { chesstoric: { scene: { getScene(key: string): Scene } } };
+
+async function readState(page: Page): Promise<GameState> {
+  return page.evaluate(
+    () => (window as unknown as WithGame).chesstoric.scene.getScene('PlanningScene').state,
+  );
+}
+
+/** Pasa de coordenadas del juego a coordenadas de la página (el canvas se escala para entrar). */
+async function toPage(page: Page, point: { x: number; y: number }) {
+  const box = (await page.locator('#app canvas').boundingBox())!;
+  return { x: box.x + (point.x * box.width) / 1280, y: box.y + (point.y * box.height) / 720 };
+}
+
+async function click(page: Page, point: { x: number; y: number }) {
+  const p = await toPage(page, point);
+  await page.mouse.click(p.x, p.y);
+}
+
+async function drag(page: Page, from: { x: number; y: number }, to: { x: number; y: number }) {
+  const a = await toPage(page, from);
+  const b = await toPage(page, to);
+  await page.mouse.move(a.x, a.y);
+  await page.mouse.down();
+  await page.mouse.move(b.x, b.y, { steps: 10 });
+  await page.mouse.up();
+}
+
+test.beforeEach(async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('#app canvas')).toBeVisible();
+  await expect.poll(() => readState(page).then((s) => s.player.shop.length)).toBe(5);
+});
+
+test('reclutar desde la tienda cobra Lealtad y pone la unidad en la banca', async ({ page }) => {
+  const before = await readState(page);
+  const card = before.player.shop[0]!;
+  await click(page, SHOP_CARD(0));
+  const after = await readState(page);
+  expect(after.player.loyalty).toBeLessThan(before.player.loyalty);
+  expect(after.player.bench[0]).toMatchObject({ defId: card, stars: 1 });
+  expect(after.player.shop[0]).toBeNull();
+});
+
+test('3 copias se fusionan en ★★ y la unidad se puede llevar al tablero', async ({ page }) => {
+  await page.evaluate(() => {
+    const scene = (window as unknown as WithGame).chesstoric.scene.getScene('PlanningScene');
+    const s = scene.state;
+    scene.loadState({
+      ...s,
+      player: { ...s.player, loyalty: 3, shop: ['guan-yu', 'guan-yu', 'guan-yu', null, null] },
+    });
+  });
+
+  for (const slot of [0, 1, 2]) await click(page, SHOP_CARD(slot));
+  let state = await readState(page);
+  expect(state.player.loyalty).toBe(0);
+  expect(state.player.bench[0]).toMatchObject({ defId: 'guan-yu', stars: 2 });
+  expect(state.player.bench.filter((u) => u !== null)).toHaveLength(1);
+
+  await drag(page, BENCH_SLOT(0), BOARD_CELL(1, 3));
+  state = await readState(page);
+  expect(state.player.board).toEqual([
+    expect.objectContaining({ defId: 'guan-yu', stars: 2, position: { row: 1, col: 3 } }),
+  ]);
+});
+
+test('arrastrar una unidad a la tienda la vende', async ({ page }) => {
+  await click(page, SHOP_CARD(0));
+  const before = await readState(page);
+  await drag(page, BENCH_SLOT(0), SHOP_CARD(2));
+  const after = await readState(page);
+  expect(after.player.bench.every((u) => u === null)).toBe(true);
+  expect(after.player.loyalty).toBeGreaterThan(before.player.loyalty);
+});

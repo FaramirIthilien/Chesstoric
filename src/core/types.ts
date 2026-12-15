@@ -88,3 +88,18 @@ export interface PlayerState {
   /** Copia del último tablero rival visto en combate, para los informes de Genio militar. */
   lastSeenEnemyBoard: UnitInstance[] | null;
 }
+
+/** Copias que quedan en el pool compartido, por id de personaje. */
+export type Pool = Record<string, number>;
+
+/** Estado completo de la partida. Datos planos: se puede guardar como JSON. */
+export interface GameState {
+  round: number;
+  pool: Pool;
+  player: PlayerState;
+  /** Contador para generar instanceId únicos y deterministas ('u1', 'u2'…). */
+  nextInstanceId: number;
+}
+
+/** Fuente de azar: devuelve un número en [0, 1). Se pasa como parámetro para poder testear. */
+export type Random = () => number;

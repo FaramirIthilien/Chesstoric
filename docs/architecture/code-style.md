@@ -37,8 +37,9 @@ src/
   core/              game rules in plain TypeScript (no Phaser)
     types.ts         shared domain types
     synergies.ts     pure functions over data
-    data/            static game data (units.ts, traits.ts)
-  ui/scenes/         Phaser scenes (BootScene.ts)
+    shop.ts, board.ts, pool.ts, game.ts  shop, bench/board, shared pool, new game
+    data/            static game data (units.ts, traits.ts, rules.ts)
+  ui/scenes/         Phaser scenes (PlanningScene.ts)
 public/assets/       static assets
 tests/               Vitest tests
 docs/                design doc (DISENO.md), roster spreadsheet
@@ -46,21 +47,21 @@ docs/                design doc (DISENO.md), roster spreadsheet
 
 - Domain logic: `src/core/` (e.g. `src/core/synergies.ts:16`); it never imports Phaser (`NOTAS.md`, observed in all `core/` files).
 - Static data and lookups: `src/core/data/` (e.g. `src/core/data/units.ts:26`, `src/core/data/traits.ts:28`).
-- Rendering: `src/ui/scenes/` (e.g. `src/ui/scenes/BootScene.ts:6`).
+- Rendering: `src/ui/scenes/` (e.g. `src/ui/scenes/PlanningScene.ts:63`).
 - Tests: top-level `tests/` (e.g. `tests/units.test.ts:12`).
 
 ## Naming conventions
 
 | Element | Convention | Source | Example |
 |---|---|---|---|
-| Files | camelCase `.ts` for modules; PascalCase for files exporting a class | observed | `src/core/synergies.ts`, `src/ui/scenes/BootScene.ts` |
+| Files | camelCase `.ts` for modules; PascalCase for files exporting a class | observed | `src/core/synergies.ts`, `src/ui/scenes/PlanningScene.ts` |
 | Directories | lowercase single word | observed | `src/core/data/` |
 | Variables & functions | camelCase, English | observed | `src/core/synergies.ts:16` (`countTraits`), `src/core/synergies.ts:35` (`activeTier`) |
-| Classes & types | PascalCase, English | observed | `src/core/types.ts:39` (`UnitDefinition`), `src/ui/scenes/BootScene.ts:6` |
-| Constants | UPPER_SNAKE_CASE for module-level constants | observed | `src/core/data/traits.ts:143` (`TECH_BY_ERA`), `src/ui/scenes/BootScene.ts:3` (`SIZE`) |
+| Classes & types | PascalCase, English | observed | `src/core/types.ts:39` (`UnitDefinition`), `src/ui/scenes/PlanningScene.ts:63` |
+| Constants | UPPER_SNAKE_CASE for module-level constants | observed | `src/core/data/traits.ts:143` (`TECH_BY_ERA`), `src/ui/scenes/PlanningScene.ts:34` (`CELL`) |
 | Domain string literals / ids | lowercase Spanish without accents; kebab-case for ids | observed | `src/core/types.ts:9` (`'antiguedad'`), `src/core/data/units.ts:30` (`'guan-yu'`) |
 | Game vocabulary | Spanish game terms mapped to English identifiers (Lealtad→`loyalty`, Eternidad→`eternity`, Gloria→`glory`, Resiliencia→`resilience`, Retirada→`retreat`, Olvido→`oblivion`, Determinación→`resolve`, Tecnología→`tech`) | observed | `src/core/types.ts:4-13` |
-| Components | Phaser scenes: `<Name>Scene` class, scene key equal to class name | observed | `src/ui/scenes/BootScene.ts:11` |
+| Components | Phaser scenes: `<Name>Scene` class, scene key equal to class name | observed | `src/ui/scenes/PlanningScene.ts:72` |
 | Tests | `<subject>.test.ts`; `describe`/`it` titles in Spanish | observed | `tests/units.test.ts:13` |
 | DB tables / columns, API fields | N/A — no database or API. | | |
 
@@ -73,7 +74,7 @@ docs/                design doc (DISENO.md), roster spreadsheet
 | Semicolons | always | observed | `src/core/types.ts:19` |
 | Line length | ~100 columns (longest lines wrap near 100) | observed | `src/core/data/traits.ts:142` |
 | Trailing commas | yes in multiline literals and parameter lists | observed | `src/core/data/units.ts:22`, `src/main.ts:15` |
-| Type strictness | `strict: true`, no unused locals/params; unused params prefixed with `_` | `tsconfig.json` → `strict`, `noUnusedParameters` | `src/ui/scenes/BootScene.ts:25` |
+| Type strictness | `strict: true`, no unused locals/params; unused params prefixed with `_` | `tsconfig.json` → `strict`, `noUnusedParameters` | `src/ui/scenes/PlanningScene.ts:269` |
 
 ## Imports & modules
 
@@ -82,7 +83,7 @@ docs/                design doc (DISENO.md), roster spreadsheet
 | Ordering / grouping | external packages first, then relative imports | observed | `src/main.ts:1-2`, `tests/units.test.ts:1-5` |
 | Type-only imports | `import type` / inline `type` specifiers | `tsconfig.json` → `verbatimModuleSyntax` | `src/core/synergies.ts:1-2` |
 | Path aliases vs relative | relative paths only, no extensions; no aliases configured | observed | `tests/units.test.ts:2` |
-| Default vs named exports | named exports only | observed | `src/core/data/units.ts:327`, `src/ui/scenes/BootScene.ts:6` |
+| Default vs named exports | named exports only | observed | `src/core/data/units.ts:327`, `src/ui/scenes/PlanningScene.ts:63` |
 | Barrel / index files | none | observed | — |
 
 ## Error handling
@@ -100,7 +101,7 @@ docs/                design doc (DISENO.md), roster spreadsheet
 - Layered split: pure, framework-free `core/` (plain data + functions) and a Phaser `ui/` layer that renders state (`src/main.ts:4-5`, `src/core/types.ts:1-2`).
 - Game state is plain serializable data described by interfaces (`src/core/types.ts:61`); no classes in `core/`.
 - Static data as `readonly` arrays of typed literals with `Map`-based lookup helpers (`src/core/data/traits.ts:149-155`).
-- No DI container; dependencies are module imports. Phaser scenes are classes extending `Scene` (`src/ui/scenes/BootScene.ts:6`).
+- No DI container; dependencies are module imports. Phaser scenes are classes extending `Scene` (`src/ui/scenes/PlanningScene.ts:63`).
 
 ## Testing conventions
 
