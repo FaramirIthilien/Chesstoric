@@ -59,7 +59,7 @@ docs/                design doc (DISENO.md), roster spreadsheet
 | Classes & types | PascalCase, English | observed | `src/core/types.ts:39` (`UnitDefinition`), `src/ui/scenes/BootScene.ts:6` |
 | Constants | UPPER_SNAKE_CASE for module-level constants | observed | `src/core/data/traits.ts:143` (`TECH_BY_ERA`), `src/ui/scenes/BootScene.ts:3` (`SIZE`) |
 | Domain string literals / ids | lowercase Spanish without accents; kebab-case for ids | observed | `src/core/types.ts:9` (`'antiguedad'`), `src/core/data/units.ts:30` (`'guan-yu'`) |
-| Game vocabulary | Spanish game terms mapped to English identifiers (Gloria→`glory`, Determinación→`resolve`, Tecnología→`tech`) | observed | `src/core/types.ts:4-7` |
+| Game vocabulary | Spanish game terms mapped to English identifiers (Lealtad→`loyalty`, Eternidad→`eternity`, Gloria→`glory`, Resiliencia→`resilience`, Retirada→`retreat`, Olvido→`oblivion`, Determinación→`resolve`, Tecnología→`tech`) | observed | `src/core/types.ts:4-13` |
 | Components | Phaser scenes: `<Name>Scene` class, scene key equal to class name | observed | `src/ui/scenes/BootScene.ts:11` |
 | Tests | `<subject>.test.ts`; `describe`/`it` titles in Spanish | observed | `tests/units.test.ts:13` |
 | DB tables / columns, API fields | N/A — no database or API. | | |

@@ -8,4 +8,5 @@
 - 
 - 2026-10-18 · Fase 2: nombres en el código → Gloria = `glory`, Determinación = `resolve`, Tecnología = `tech`.
 - Stats base = costo × rol principal × era (fórmula comentada en `src/core/data/units.ts`). Isabel: 110 de Determinación.
+- 2026-12-15 · Diseño v1.4: la moneda pasa a ser Lealtad (`loyalty`) y los niveles, Eternidad (`eternity`). Se saca el interés de TFT: la economía extra sale de Gloria (`glory`, hazañas de dominio, se cobra a mano) y Resiliencia (`resilience`, hazañas de superación, se cobra en la Revancha), con multiplicador por puesto. Retirada por combate y Olvido como rendición del jugador (la 4.ª Retirada seguida también es Olvido).
 - Los tests de `tests/units.test.ts` congelan el balance del elenco: si cambiás un personaje a propósito, actualizá el test.

@@ -31,7 +31,7 @@ Antes de dar un cambio por terminado: `npm run build`, `npm run test:run` y `npm
 ## Convenciones
 
 - Identificadores en inglés; textos, comentarios y títulos de tests en español.
-- Términos del juego → código: Gloria = `glory`, Determinación = `resolve`, Tecnología = `tech`.
+- Términos del juego → código: Lealtad = `loyalty`, Eternidad = `eternity`, Gloria = `glory`, Resiliencia = `resilience`, Retirada = `retreat`, Olvido = `oblivion`, Determinación = `resolve`, Tecnología = `tech`.
 - Ids y literales de dominio en minúscula, sin tildes, kebab-case (`'guan-yu'`, `'antiguedad'`).
 - Named exports, `import type` para tipos, imports relativos sin extensión.
 - Detalle completo: [docs/architecture/code-style.md](docs/architecture/code-style.md). Decisiones: `NOTAS.md`. Diseño: `docs/DISENO.md`.

@@ -81,7 +81,7 @@ export const UNITS: readonly UnitDefinition[] = [
     passive: {
       id: 'patrona-nuevo-mundo',
       name: 'Patrona del Nuevo Mundo',
-      text: 'Cada 3 rondas ganadas con ella en el tablero, +1 de Gloria.',
+      text: 'Cada 3 rondas ganadas con ella en el tablero, +1 de Lealtad.',
       kind: 'economia',
     },
   },

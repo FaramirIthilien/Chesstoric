@@ -1,39 +1,92 @@
-# Chesstoric — Documento de diseño (v1.3)
+# Chesstoric — Documento de diseño (v1.4)
 
 > Fase 1. Una página con las reglas del MVP. Los números son un punto de partida: se ajustan jugando.
 
 ## Loop principal
 
-Compro personajes, los ubico, pelean solos, gano Gloria, repito hasta que un jugador llegue a 0 de vida.
+Compro personajes, los ubico, pelean solos, gano Lealtad, repito hasta que un jugador llegue a 0 de vida.
 
 ## Reglas base
 
-**Gloria** es la moneda del juego: se gana cada ronda y se gasta en la tienda, en refrescar y en XP.
+**Lealtad** es la moneda del juego: se gana cada ronda y se gasta en reclutar personajes, refrescar la tienda y comprar XP. Los niveles del jugador se llaman **Eternidad** ("Eternidad III" en vez de "nivel 3").
 
 | Regla | Valor |
 |---|---|
 | Modo | 1 jugador contra 1 rival de IA |
 | Vida del jugador | 100 |
-| Gloria inicial | 2 |
+| Lealtad inicial | 2 |
 | Tablero | 4 filas × 7 columnas por lado |
 | Banca | 9 lugares |
-| Tienda | 5 cartas, refrescar cuesta 2 de Gloria |
-| Unidades en tablero | = nivel del jugador |
-| Nivel inicial / máximo | 1 / 8 |
-| XP | +2 gratis por ronda; comprar 4 XP cuesta 4 de Gloria |
-| XP para subir (nivel 1→2 … 7→8) | 2, 6, 10, 20, 36, 48, 72 |
+| Tienda | 5 cartas, refrescar cuesta 2 de Lealtad |
+| Unidades en tablero | = Eternidad del jugador |
+| Eternidad inicial / máxima | I / VIII |
+| XP | +2 gratis por ronda; comprar 4 XP cuesta 4 de Lealtad |
+| XP para subir (Eternidad I→II … VII→VIII) | 2, 6, 10, 20, 36, 48, 72 |
 | Estrellas | 3 copias iguales → 1 de una estrella más (encadenable) |
 | Escalado de estrellas | ★★ = vida y ataque × 1.8 · ★★★ = × 3.2 |
 | Vender | devuelve costo × estrellas |
 
 ## Ronda
 
-1. **Planificación:** comprar, vender, refrescar, subir de nivel, mover unidades.
+1. **Planificación:** reclutar, vender, refrescar, subir de Eternidad, mover unidades, cobrar Gloria o elegir la Retirada.
 2. **Combate:** automático, máximo 30 s. Daño = ataque × 100 / (100 + armadura). **Determinación** (el recurso de las habilidades): +10 al atacar, +5 al recibir daño; con la Determinación llena lanza su habilidad y vuelve a 0.
-3. **Resultado:** el perdedor recibe daño = 2 + suma de estrellas de las unidades rivales vivas. Cada 5 rondas sube el daño base.
-4. **Ingreso:** 5 base + interés (+1 cada 10 de Gloria, máx +5) + racha (2-3 = +1, 4 = +2, 5+ = +3) + 1 si ganó.
+3. **Resultado:** el perdedor recibe daño = 2 + suma de estrellas de las unidades rivales vivas. Cada 5 rondas sube el daño base. Después se calculan las **hazañas** de Gloria y Resiliencia (ver abajo).
+4. **Ingreso:** 5 de Lealtad + 1 si ganó. No hay interés por ahorro ni bonus automático por racha: la economía extra sale de Gloria y Resiliencia.
 
 Rondas 1 a 3 contra **bandidos** fijos; desde la ronda 4, contra el rival de IA.
+
+## Gloria y Resiliencia
+
+Reemplazan al interés y a la racha de TFT. Son dos medidores que se llenan con **hazañas**: Gloria premia dominar y Resiliencia premia superar la adversidad. Contra bandidos (rondas 1 a 3) no hay hazañas.
+
+**Hazañas de Gloria**
+
+| Hazaña | Condición | Gloria |
+|---|---|---|
+| Victoria impecable | Ganar sin perder ningún personaje | +2 |
+| Victoria fulminante | Ganar en menos de 10 s | +1 |
+| Racha triunfal | Ganar la 3.ª ronda seguida o más | +1 por ronda |
+
+**Hazañas de Resiliencia**
+
+| Hazaña | Condición | Resiliencia |
+|---|---|---|
+| David contra Goliat | Ganarle a un rival con más Eternidad | +1 por cada nivel de diferencia |
+| Inferioridad numérica | Ganar con menos personajes en el tablero que el rival | +1 |
+| Último en pie | Ganar con un solo personaje vivo | +1 |
+| Caer peleando | Perder dejando al rival con 2 personajes vivos o menos | +1 |
+| Racha de derrotas | Perder la 2.ª ronda seguida o más | +1 por ronda |
+
+**Multiplicador por puesto en la tabla.** El total de hazañas de la ronda se multiplica según el puesto y se redondea hacia abajo.
+
+| Puesto (8 jugadores) | Gloria | Resiliencia |
+|---|---|---|
+| 1.º–2.º | ×1.5 | ×0.5 |
+| 3.º–6.º | ×1 | ×1 |
+| 7.º–8.º | ×0.5 | ×1.5 |
+
+En el MVP (1 contra 1): si la diferencia de vida es de 10 o menos, los dos usan ×1; si no, el que tiene más vida usa la fila de 1.º–2.º y el otro la de 7.º–8.º.
+
+**Cobrar Gloria.** En la planificación, el botón "Cobrar Gloria" la convierte en Lealtad: Gloria + 1 por cada 3 puntos (3 → 4, 6 → 8). La Gloria vuelve a 0. Si perdés una ronda peleando sin haberla cobrado, te quedás con la mitad (redondeada hacia abajo). Es una apuesta: cobrar ya o seguir acumulando.
+
+**Revancha (cobrar Resiliencia).** La Resiliencia se cobra sola en tu primera victoria, después de sumar las hazañas de esa ronda: cada punto da 2 de XP de Eternidad y 1 refresco gratis (se guardan para usarlos cuando quieras). La Resiliencia vuelve a 0.
+
+## Retirada y Olvido
+
+**Retirada** es rendirse en un combate. Se elige en la planificación o en los primeros 10 s del combate, y solo contra el rival (no contra bandidos).
+
+| | Retirada | Perder peleando |
+|---|---|---|
+| Daño recibido | La mitad (redondeada hacia arriba) | Completo |
+| Gloria sin cobrar | Se pierde toda | Queda la mitad |
+| Resiliencia | Queda la mitad y no suma hazañas | Suma hazañas (Caer peleando, Racha de derrotas) |
+| Racha de derrotas | Se corta | Continúa |
+| Recompensa de honor | No | 1 refresco gratis (será un componente de ítem cuando existan) |
+
+- **Al borde del Olvido:** con 3 Retiradas seguidas aparece un aviso.
+- **La 4.ª Retirada seguida es Olvido.** El contador vuelve a 0 cada vez que peleás un combate hasta el final, ganes o pierdas.
+
+**Olvido** es rendirse como jugador: abandonás la partida y quedás en el último puesto. Se elige desde el menú en cualquier momento, o llega solo con la 4.ª Retirada seguida.
 
 ## Rasgos
 
@@ -86,7 +139,7 @@ Cada personaje tiene una pasiva basada en un hecho real de su vida. Está siempr
 |---|---|---|---|---|---|
 | Guan Yu | 1 | Juramento del Jardín de Melocotones | La primera vez en el combate que un aliado adyacente baja del 30% de vida, Guan Yu gana +20% de daño por 4 s | Daño | Su lealtad jurada a Liu Bei y Zhang Fei |
 | Aníbal | 1 | Cruce de los Alpes | Si empieza el combate en una columna lateral, arranca con 30 de Determinación | Táctica | Atacó a Roma por donde nadie lo esperaba |
-| Isabel la Católica | 1 | Patrona del Nuevo Mundo | Cada 3 rondas ganadas con ella en el tablero, +1 de Gloria | Economía | Financió el viaje de Colón |
+| Isabel la Católica | 1 | Patrona del Nuevo Mundo | Cada 3 rondas ganadas con ella en el tablero, +1 de Lealtad | Economía | Financió el viaje de Colón |
 | William Wallace | 1 | Libertad | Al bajar del 50% de vida gana +25% de velocidad de ataque hasta el fin del combate | Daño | Resistencia escocesa en Stirling contra un ejército mayor |
 | Juana de Arco | 2 | Mártir | Al morir, todos los aliados ganan 20 de Determinación | Soporte | Su muerte se volvió símbolo para Francia |
 | Confucio | 2 | Maestro | Los aliados adyacentes ganan +2 de Determinación por segundo | Soporte | Maestro de discípulos durante toda su vida |
@@ -159,9 +212,9 @@ Genio militar no da stats: da **información** durante la planificación. Solo f
 |---|---|---|---|---|---|
 | Copias | 29 | 22 | 18 | 12 | 10 |
 
-**Probabilidades por nivel** (% de cada costo):
+**Probabilidades por Eternidad** (% de cada costo):
 
-| Nivel | 1 | 2 | 3 | 4 | 5 |
+| Eternidad | 1 | 2 | 3 | 4 | 5 |
 |---|---|---|---|---|---|
 | 1 | 100 | 0 | 0 | 0 | 0 |
 | 2 | 100 | 0 | 0 | 0 | 0 |
@@ -172,7 +225,7 @@ Genio militar no da stats: da **información** durante la planificación. Solo f
 | 7 | 30 | 35 | 25 | 9 | 1 |
 | 8 | 20 | 30 | 30 | 15 | 5 |
 
-Los niveles 3, 6 y 8 vienen de la guía; el resto es interpolado y se ajusta jugando.
+Las Eternidades III, VI y VIII vienen de la guía; el resto es interpolado y se ajusta jugando.
 
 ## Fin de partida
 
@@ -180,9 +233,13 @@ Gana el jugador que deja al otro en 0 de vida. Botón "Jugar de nuevo" crea una 
 
 ## Decisiones abiertas
 
+- [ ] Números de Gloria, Resiliencia y Retirada (hazañas, multiplicadores, conversión, umbral de 3 Retiradas): ajustar jugando.
+- [ ] Victoria fulminante (menos de 10 s) depende de la velocidad del combate: revisarla cuando exista el motor (Fase 4).
+- [ ] Revisar si la Revancha remonta demasiado rápido cuando se junta con el multiplicador ×1.5 de Resiliencia.
+
 - [ ] Lutero ignora aturdimientos y desplazamientos pero sí puede ser desterrado por Descartes: confirmar que se entienda en el tooltip.
 - [ ] Isabel lanza una habilidad que cambia sinergias siendo costo 1: darle Determinación máxima alta (lanza tarde) al definir stats en la Fase 2.
-- [ ] Isabel es la única fuente de Gloria extra del juego: vigilar que no la vuelva obligatoria en el early game.
+- [ ] Isabel es la única fuente de Lealtad extra fija del juego: vigilar que no la vuelva obligatoria en el early game.
 - [ ] Stats base por costo (vida, ataque, velocidad, rango, armadura, Determinación): se definen en la Fase 2.
 - [ ] Tooltips (Fase 6): Gengis Kan, Isabel la Católica y Martín Lutero llevan un dato histórico breve y honesto (conquistas y masacres; Inquisición y expulsión de los judíos en 1492; escritos antijudíos).
 - [ ] Aníbal quedó en costo 1 para mantener la distribución; ser Mítico lo hace fuerte para ese costo. Revisar jugando.

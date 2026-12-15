@@ -2,8 +2,13 @@
 // así se puede guardar como JSON, testear y, más adelante, mandar por red.
 //
 // Vocabulario del juego → nombre en el código:
-//   Gloria        → glory    (moneda)
-//   Determinación → resolve  (recurso de las habilidades, el "maná")
+//   Lealtad       → loyalty    (moneda)
+//   Eternidad     → eternity   (nivel del jugador)
+//   Gloria        → glory      (medidor de hazañas de dominio; se cobra en Lealtad)
+//   Resiliencia   → resilience (medidor de hazañas de superación; se cobra en la Revancha)
+//   Retirada      → retreat    (rendirse en un combate)
+//   Olvido        → oblivion   (rendirse como jugador; también la 4.ª Retirada seguida)
+//   Determinación → resolve    (recurso de las habilidades, el "maná")
 //   Tecnología    → tech     (potencia las habilidades: +1% por punto)
 
 export type Era = 'antiguedad' | 'medieval' | 'moderna';
@@ -60,15 +65,25 @@ export interface UnitInstance {
 
 export interface PlayerState {
   hp: number;
-  glory: number;
-  level: number;
+  /** Moneda: reclutar, refrescar y comprar XP. */
+  loyalty: number;
+  /** Nivel del jugador (I a VIII). Define cuántas unidades entran en el tablero. */
+  eternity: number;
   xp: number;
+  /** Gloria sin cobrar. Se convierte en Lealtad con "Cobrar Gloria". */
+  glory: number;
+  /** Resiliencia acumulada. Se cobra sola en la próxima victoria (Revancha). */
+  resilience: number;
+  /** Refrescos de tienda gratis (Revancha y recompensa de honor). */
+  freeRerolls: number;
   bench: (UnitInstance | null)[]; // 9 lugares
   board: UnitInstance[];
   shop: (string | null)[]; // 5 defIds
   winStreak: number;
   lossStreak: number;
-  /** Rondas ganadas con Isabel la Católica en el tablero (su pasiva da Gloria cada 3). */
+  /** Retiradas seguidas. Con 3 hay aviso; la 4.ª es Olvido. Vuelve a 0 al pelear hasta el final. */
+  retreatStreak: number;
+  /** Rondas ganadas con Isabel la Católica en el tablero (su pasiva da Lealtad cada 3). */
   isabelWins: number;
   /** Copia del último tablero rival visto en combate, para los informes de Genio militar. */
   lastSeenEnemyBoard: UnitInstance[] | null;
