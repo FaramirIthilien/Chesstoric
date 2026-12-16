@@ -324,6 +324,11 @@ export const RANK_MULTIPLIER: Readonly<Record<1 | 2 | 3, number>> = { 1: 1, 2: 1
 
 const BY_ID = new Map(UNITS.map((u) => [u.id, u]));
 
+/** Como getUnit, pero devuelve null si el id no es un personaje del elenco. */
+export function findUnitDef(id: string): UnitDefinition | null {
+  return BY_ID.get(id) ?? null;
+}
+
 export function getUnit(id: string): UnitDefinition {
   const unit = BY_ID.get(id);
   if (!unit) throw new Error(`Personaje desconocido: ${id}`);

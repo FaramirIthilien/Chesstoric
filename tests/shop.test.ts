@@ -63,12 +63,16 @@ function buyTimes(state: GameState, defId: string, times: number): GameState {
 }
 
 /** Copias totales de un personaje: pool + tienda + las que tiene el jugador. */
+/** Copias de un personaje en el pool, en las dos tiendas y en las unidades de los dos jugadores. */
 function totalCopies(state: GameState, defId: string): number {
-  const inShop = state.player.shop.filter((c) => c === defId).length;
-  const owned = allUnits(state.player)
-    .filter((u) => u.defId === defId)
-    .reduce((sum, u) => sum + copiesForRank(u.rank), 0);
-  return state.pool[defId] + inShop + owned;
+  let total = state.pool[defId];
+  for (const p of [state.player, state.rival]) {
+    total += p.shop.filter((c) => c === defId).length;
+    total += allUnits(p)
+      .filter((u) => u.defId === defId)
+      .reduce((sum, u) => sum + copiesForRank(u.rank), 0);
+  }
+  return total;
 }
 
 describe('reglas', () => {

@@ -20,11 +20,34 @@ export function createPlayer(): PlayerState {
     retreatStreak: 0,
     isabelWins: 0,
     lastSeenEnemyBoard: null,
+    lastSeenEnemyRoster: null,
   };
 }
 
-/** Partida nueva: ronda 1, pool lleno y la primera tienda ya tirada. */
+/** Partida nueva: ronda 1, pool lleno y la primera tienda de los dos jugadores ya tirada. */
 export function createGame(random: Random): GameState {
-  const state: GameState = { round: 1, pool: createPool(), player: createPlayer(), nextInstanceId: 1 };
-  return rollShop(state, random);
+  const state: GameState = {
+    round: 1,
+    pool: createPool(),
+    player: createPlayer(),
+    rival: createPlayer(),
+    nextInstanceId: 1,
+    winner: null,
+    lastRound: null,
+  };
+  return withSide(rollShop(state, random), 'rival', (s) => rollShop(s, random));
+}
+
+/**
+ * Corre una función de jugador sobre el rival: intercambia `player` y `rival`, la aplica y los
+ * vuelve a su lugar. Así la tienda, la banca y la economía sirven igual para los dos.
+ */
+export function withSide(
+  state: GameState,
+  side: 'player' | 'rival',
+  fn: (s: GameState) => GameState,
+): GameState {
+  if (side === 'player') return fn(state);
+  const out = fn({ ...state, player: state.rival, rival: state.player });
+  return { ...out, player: out.rival, rival: out.player };
 }

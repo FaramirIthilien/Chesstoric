@@ -52,3 +52,47 @@ const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
 export function eternityLabel(eternity: number): string {
   return `Eternidad ${ROMAN[eternity - 1] ?? eternity}`;
 }
+
+// ── Rondas y economía (docs/DISENO.md, Ronda; Gloria y Resiliencia; Retirada y Olvido) ──
+
+/** Rondas contra bandidos fijos; desde la siguiente, contra el rival de IA. */
+export const BANDIT_ROUNDS = 3;
+/** Lealtad por ronda, y extra por ganarla. */
+export const ROUND_INCOME = 5;
+export const WIN_BONUS = 1;
+/** XP gratis por ronda. */
+export const FREE_XP = 2;
+/** Daño base al perder: 2, y +1 cada 5 rondas (rondas 6, 11, 16…). */
+export const BASE_DAMAGE = 2;
+export const DAMAGE_STEP_ROUNDS = 5;
+/** Victoria fulminante: ganar en menos de estos segundos. */
+export const SWIFT_VICTORY_TIME = 10;
+/** La Retirada se puede elegir hasta estos segundos de combate. */
+export const RETREAT_WINDOW = 10;
+/** Con esta cantidad de Retiradas seguidas aparece el aviso; una más es Olvido. */
+export const RETREAT_WARNING = 3;
+export const RETREATS_TO_OBLIVION = 4;
+/** Si la diferencia de vida es menor o igual a esto, los dos usan el multiplicador ×1. */
+export const EVEN_HP_MARGIN = 10;
+/** Multiplicadores por puesto: [Gloria, Resiliencia]. */
+export const PLACEMENT_MULTIPLIER = {
+  ahead: [1.5, 0.5],
+  even: [1, 1],
+  behind: [0.5, 1.5],
+} as const;
+/** Revancha: cada punto de Resiliencia da esto. */
+export const REVENGE_XP_PER_POINT = 2;
+export const REVENGE_REROLLS_PER_POINT = 1;
+/** Patrona del Nuevo Mundo (Isabel): cada tantas victorias con ella, tanta Lealtad. */
+export const ISABEL_WINS_NEEDED = 3;
+export const ISABEL_BONUS = 1;
+
+/** Lealtad que da cobrar la Gloria: Gloria + 1 por cada 3 puntos. */
+export function gloryToLoyalty(glory: number): number {
+  return glory + Math.floor(glory / 3);
+}
+
+/** Daño base al perder en una ronda. */
+export function baseDamage(round: number): number {
+  return BASE_DAMAGE + Math.floor((round - 1) / DAMAGE_STEP_ROUNDS);
+}

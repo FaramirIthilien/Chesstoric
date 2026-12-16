@@ -89,18 +89,67 @@ export interface PlayerState {
   isabelWins: number;
   /** Copia del último tablero rival visto en combate, para los informes de Genio militar. */
   lastSeenEnemyBoard: UnitInstance[] | null;
+  /** Copia de todas las unidades del rival (banca y tablero) en ese combate, para la Inteligencia. */
+  lastSeenEnemyRoster: UnitInstance[] | null;
 }
 
 /** Copias que quedan en el pool compartido, por id de personaje. */
 export type Pool = Record<string, number>;
+
+/** Cómo terminó la ronda para un jugador. 'draw' = se acabó el tiempo (cuenta como derrota). */
+export type RoundResult = 'win' | 'loss' | 'draw' | 'retreat';
+
+/** Una hazaña lograda en la ronda (Gloria o Resiliencia), antes del multiplicador por puesto. */
+export interface Feat {
+  id: string;
+  name: string;
+  points: number;
+}
+
+/** Lo que le pasó a un jugador en la ronda, para mostrarlo en pantalla. */
+export interface RoundSideReport {
+  result: RoundResult;
+  damageTaken: number;
+  gloryFeats: Feat[];
+  resilienceFeats: Feat[];
+  /** Gloria y Resiliencia sumadas, ya con el multiplicador por puesto. */
+  gloryGained: number;
+  resilienceGained: number;
+  /** Gloria perdida (la mitad al perder peleando, toda al retirarse). */
+  gloryLost: number;
+  /** Revancha: XP y refrescos que dio la Resiliencia al cobrarse sola. */
+  revenge: { xp: number; rerolls: number } | null;
+  /** Recompensa de honor: 1 refresco gratis por perder peleando contra el rival. */
+  honor: boolean;
+  /** Lealtad de la pasiva de Isabel la Católica. */
+  isabelBonus: number;
+  income: number;
+  /** Llegó al Olvido por la 4.ª Retirada seguida. */
+  oblivion: boolean;
+}
+
+export interface RoundReport {
+  round: number;
+  vsBandits: boolean;
+  /** Segundos que duró el combate (0 si hubo Retirada antes de empezar). */
+  time: number;
+  player: RoundSideReport;
+  rival: RoundSideReport;
+}
 
 /** Estado completo de la partida. Datos planos: se puede guardar como JSON. */
 export interface GameState {
   round: number;
   pool: Pool;
   player: PlayerState;
+  /** El rival de IA. Comparte el pool con el jugador. */
+  rival: PlayerState;
   /** Contador para generar instanceId únicos y deterministas ('u1', 'u2'…). */
   nextInstanceId: number;
+  /** Ganador de la partida, o null mientras se juega. */
+  winner: 'player' | 'rival' | null;
+  /** Cómo terminó la ronda anterior (null en la primera). */
+  lastRound: RoundReport | null;
 }
 
 /** Fuente de azar: devuelve un número en [0, 1). Se pasa como parámetro para poder testear. */
