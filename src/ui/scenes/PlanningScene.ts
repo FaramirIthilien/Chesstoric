@@ -279,6 +279,9 @@ export class PlanningScene extends Scene {
   private render(): void {
     for (const obj of this.layer) obj.destroy();
     this.layer = [];
+    // Las fichas se recrean: lo que mostraba el mouse sobre una ficha vieja se limpia.
+    this.info.setText('');
+    this.showDetail(null);
     const { player, rival } = this.state;
     const vsRival = opponentOf(this.state) === 'rival';
 

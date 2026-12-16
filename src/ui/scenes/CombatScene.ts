@@ -105,7 +105,7 @@ export class CombatScene extends Scene {
     this.add.text(ARENA_X, ARENA_Y + ARENA_ROWS * CELL + 6, 'Tu ejército', { fontFamily: FONT, fontSize: '15px', color: GREEN });
 
     this.clock = this.add.text(1128, 96, '', { fontFamily: FONT, fontSize: '22px', color: TEXT }).setOrigin(0.5);
-    this.speedButton = makeButton(this, 1128, 150, 220, 'Velocidad ×1', () => this.cycleSpeed());
+    this.speedButton = makeButton(this, 1128, 150, 220, `Velocidad ×${this.speed}`, () => this.cycleSpeed());
     this.retreatButton = makeButton(this, 1128, 204, 220, 'Retirada', () => this.onRetreat(), { accent: 0x9a6a4a });
     this.retreatButton.setVisible(vsRival);
     makeButton(this, 1128, 258, 220, 'Saltar al final', () => this.skip(), { height: 34, fontSize: 15 });
