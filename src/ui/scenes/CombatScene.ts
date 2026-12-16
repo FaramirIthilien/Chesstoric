@@ -20,6 +20,8 @@ import { activeTier } from '../../core/synergies';
 import { canRetreat, finishRound, opponentOf, retreatRound } from '../../core/round';
 import { FONT, GOLD, GREEN, MUTED, PANEL, PANEL_EDGE, RED, TEXT, drawChevrons, initials, makeButton, tokenColor, tokenEdge, type ButtonHandle } from '../theme';
 import type { PlanningScene } from './PlanningScene';
+import type { SimulatorScene } from './SimulatorScene';
+import type { CombatResult } from '../../core/combat';
 
 // Combate: corre el motor de core/combat.ts en tiempo real y lo dibuja.
 // La escena no decide nada: pide pasos a stepCombat(), anima los eventos y, al terminar,
@@ -45,14 +47,12 @@ interface Floater {
   life: number;
 }
 
-export interface CombatSceneData {
-  state: GameState;
-  combat: Combat;
-}
+/** Combate de la partida (con su estado) o del simulador (sin partida). */
+export type CombatSceneData = { state: GameState; combat: Combat } | { sandbox: true; combat: Combat };
 
 export class CombatScene extends Scene {
-  /** Estado de la partida al empezar el combate y el combate en curso (públicos para los e2e). */
-  state!: GameState;
+  /** Estado de la partida al empezar el combate (null en el simulador) y el combate en curso. */
+  state: GameState | null = null;
   combat!: Combat;
   speed: number = 1;
   private tokens = new Map<string, Token>();
@@ -71,7 +71,7 @@ export class CombatScene extends Scene {
   }
 
   init(data: CombatSceneData): void {
-    this.state = data.state;
+    this.state = 'state' in data ? data.state : null;
     this.combat = data.combat;
     this.tokens = new Map();
     this.floaters = [];
@@ -81,10 +81,14 @@ export class CombatScene extends Scene {
   }
 
   create(): void {
-    const vsRival = opponentOf(this.state) === 'rival';
+    const sandbox = this.state === null;
+    const vsRival = this.state !== null && opponentOf(this.state) === 'rival';
+    const title = this.state
+      ? `Ronda ${this.state.round} · combate contra ${vsRival ? 'el rival' : 'los bandidos'}`
+      : 'Simulador de combate';
     this.add.text(24, 20, 'Chesstoric', { fontFamily: FONT, fontSize: '30px', color: TEXT });
     this.add
-      .text(640, 30, `Ronda ${this.state.round} · combate contra ${vsRival ? 'el rival' : 'los bandidos'}`, {
+      .text(640, 30, title, {
         fontFamily: FONT,
         fontSize: '20px',
         color: GOLD,
@@ -101,8 +105,8 @@ export class CombatScene extends Scene {
     }
     const mid = ARENA_Y + (ARENA_ROWS / 2) * CELL;
     this.add.line(0, 0, ARENA_X - 6, mid, ARENA_X + ARENA_COLS * CELL + 6, mid, 0xc8963e, 0.5).setOrigin(0, 0);
-    this.add.text(ARENA_X, ARENA_Y - 24, vsRival ? 'Rival' : 'Bandidos', { fontFamily: FONT, fontSize: '15px', color: RED });
-    this.add.text(ARENA_X, ARENA_Y + ARENA_ROWS * CELL + 6, 'Tu ejército', { fontFamily: FONT, fontSize: '15px', color: GREEN });
+    this.add.text(ARENA_X, ARENA_Y - 24, vsRival || sandbox ? 'Rival' : 'Bandidos', { fontFamily: FONT, fontSize: '15px', color: RED });
+    this.add.text(ARENA_X, ARENA_Y + ARENA_ROWS * CELL + 6, sandbox ? 'Tu lado' : 'Tu ejército', { fontFamily: FONT, fontSize: '15px', color: GREEN });
 
     this.clock = this.add.text(1128, 96, '', { fontFamily: FONT, fontSize: '22px', color: TEXT }).setOrigin(0.5);
     this.speedButton = makeButton(this, 1128, 150, 220, `Velocidad ×${this.speed}`, () => this.cycleSpeed());
@@ -151,7 +155,7 @@ export class CombatScene extends Scene {
     this.updateFloaters(delta);
     const t = this.combat.time;
     this.clock.setText(`${t.toFixed(1)} s / ${MAX_COMBAT_TIME}`);
-    this.retreatButton.setEnabled(!this.combat.over && canRetreat(this.state, t) === null);
+    this.retreatButton.setEnabled(this.state !== null && !this.combat.over && canRetreat(this.state, t) === null);
   }
 
   private cycleSpeed(): void {
@@ -167,13 +171,25 @@ export class CombatScene extends Scene {
   }
 
   private onRetreat(): void {
-    if (this.done || this.combat.over || canRetreat(this.state, this.combat.time) !== null) return;
+    if (!this.state || this.done || this.combat.over || canRetreat(this.state, this.combat.time) !== null) return;
     this.back(retreatRound(this.state, Math.random, this.combat.time));
   }
 
   private finish(): void {
     if (this.done) return;
+    if (!this.state) {
+      this.backToSimulator(combatResult(this.combat));
+      return;
+    }
     this.back(finishRound(this.state, combatResult(this.combat), Math.random));
+  }
+
+  private backToSimulator(result: CombatResult): void {
+    this.done = true;
+    const simulator = this.scene.get('SimulatorScene') as SimulatorScene;
+    this.scene.wake('SimulatorScene');
+    simulator.afterCombat(result);
+    this.scene.stop();
   }
 
   private back(next: GameState): void {
@@ -313,7 +329,10 @@ export class CombatScene extends Scene {
   }
 }
 
-function cellCenter(row: number, col: number): { x: number; y: number } {
+/** Medidas de la arena, compartidas con el simulador. */
+export const ARENA_LAYOUT = { cell: CELL, x: ARENA_X, y: ARENA_Y } as const;
+
+export function cellCenter(row: number, col: number): { x: number; y: number } {
   return { x: ARENA_X + col * CELL + CELL / 2, y: ARENA_Y + row * CELL + CELL / 2 };
 }
 

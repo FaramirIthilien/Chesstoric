@@ -188,6 +188,12 @@ export class PlanningScene extends Scene {
     this.scene.run('CombatScene', { state, combat });
   }
 
+  /** Abre el simulador de combate (no toca la partida). */
+  private onSimulator(): void {
+    this.scene.sleep();
+    this.scene.run('SimulatorScene');
+  }
+
   private newGame(): void {
     this.closeOverlay();
     this.state = createGame(Math.random);
@@ -217,6 +223,7 @@ export class PlanningScene extends Scene {
   /** Lo que no cambia nunca: grilla, banca, zona de la tienda, botones y panel de detalle. */
   private drawStatic(): void {
     this.add.text(24, 20, 'Chesstoric', { fontFamily: FONT, fontSize: '30px', color: TEXT });
+    makeButton(this, 262, 38, 140, 'Simulador', () => this.onSimulator(), { height: 30, fontSize: 15 });
 
     for (let row = 0; row < BOARD_ROWS; row++) {
       for (let col = 0; col < BOARD_COLS; col++) {

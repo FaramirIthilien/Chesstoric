@@ -1,6 +1,7 @@
 import { AUTO, Game, Scale } from 'phaser';
 import { PlanningScene } from './ui/scenes/PlanningScene';
 import { CombatScene } from './ui/scenes/CombatScene';
+import { SimulatorScene } from './ui/scenes/SimulatorScene';
 
 // Punto de entrada: solo configura Phaser y registra las escenas.
 // La lógica del juego va en src/core/ (sin Phaser).
@@ -14,7 +15,7 @@ const game = new Game({
     mode: Scale.FIT,
     autoCenter: Scale.CENTER_BOTH,
   },
-  scene: [PlanningScene, CombatScene],
+  scene: [PlanningScene, CombatScene, SimulatorScene],
 });
 
 // Solo en desarrollo: deja el juego a mano para los tests e2e y para inspeccionar desde la consola.

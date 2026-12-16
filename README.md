@@ -14,6 +14,11 @@ Auto-battler en el navegador con personajes históricos.
    **Retirada** (mitad de daño) en la planificación o en los primeros 10 s del combate.
 4. Gana quien deja al otro en 0 de vida. El **Olvido** es rendirse.
 
+**Simulador de combate.** El botón "Simulador" (arriba a la izquierda) abre un banco de pruebas:
+ubicás cualquier personaje o bandido, con el rango que quieras, en los dos lados de la arena, y
+mirás el combate o lo corrés 100 veces para ver porcentajes de victoria, duración y sobrevivientes.
+También podés copiar tu tablero de la partida a cualquiera de los dos lados. No toca la partida.
+
 Las reglas completas están en [docs/DISENO.md](docs/DISENO.md).
 
 ## Requisitos
@@ -54,9 +59,10 @@ src/
     combat.ts      motor de combate (habilidades, pasivas y sinergias)
     round.ts       rondas, hazañas, Gloria, Resiliencia, Retirada, Olvido e informes
     ai.ts          IA rival
+    sandbox.ts     simulador de combate (armado libre y estadísticas)
   ui/
     theme.ts       colores, botones y textos compartidos
-    scenes/        PlanningScene y CombatScene (solo dibujan el estado de core/)
+    scenes/        PlanningScene, CombatScene y SimulatorScene (solo dibujan el estado de core/)
 public/assets/     imágenes y sonidos
 tests/             tests de Vitest
 e2e/               tests e2e de Playwright

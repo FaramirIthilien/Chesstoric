@@ -20,3 +20,4 @@
 - 2026-12-16 · El rival comparte el pool. Las funciones de la tienda sirven para los dos con `withSide(state, 'rival', fn)`, que intercambia `player` y `rival`.
 - 2026-12-16 · Fase 6: la IA cobra la Gloria desde 3, sube de Eternidad según la ronda, junta copias, prefiere rasgos compartidos y ubica cuerpo a cuerpo adelante y a distancia atrás. Recibe los informes de Genio militar igual que el jugador, pero todavía no los usa para decidir.
 - 2026-12-16 · Música y sonido: quedan para más adelante (decisión de Mateo).
+- 2026-12-16 · Simulador de combate (`core/sandbox.ts` + `SimulatorScene`): armado libre de los dos lados sin tienda, pool ni límite de Eternidad. Mirar un combate reutiliza `CombatScene` en modo simulador (sin partida: no hay Retirada ni cierre de ronda). "Simular 100 veces" usa `runBatch` para balancear.
