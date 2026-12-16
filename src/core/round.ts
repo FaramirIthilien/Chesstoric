@@ -34,6 +34,7 @@ import { countTraits, activeTier } from './synergies';
 import { copiesForRank } from './pool';
 import { combatResult, createCombat, simulateCombat, type Combat, type CombatResult, type SideSummary } from './combat';
 import { planRival } from './ai';
+import { arenaFor, arenaIdFor, fitBoardToArena } from './arena';
 
 // Fase 5: rondas, economía, hazañas, Retirada y Olvido.
 // Flujo de una ronda desde la UI:
@@ -100,7 +101,7 @@ export function opponentBoard(state: GameState): UnitInstance[] {
 export function prepareCombat(state: GameState, random: Random): { state: GameState; combat: Combat } {
   if (state.winner) throw new Error('La partida terminó');
   const planned = planRival(state, random);
-  return { state: planned, combat: createCombat(planned.player.board, opponentBoard(planned)) };
+  return { state: planned, combat: createCombat(planned.player.board, opponentBoard(planned), arenaIdFor(planned)) };
 }
 
 interface SideContext {
@@ -317,8 +318,11 @@ function applyRound(
     round: state.round + 1,
     player,
     rival,
-    lastRound: { round: state.round, vsBandits, time, player: p.report, rival: r.report },
+    lastRound: { round: state.round, arena: arenaIdFor(state), vsBandits, time, player: p.report, rival: r.report },
   };
+  // La arena de la ronda nueva puede tener agua u obstáculos donde había unidades.
+  const nextArena = arenaFor(next);
+  next = { ...next, player: fitBoardToArena(next.player, nextArena, 'player'), rival: fitBoardToArena(next.rival, nextArena, 'rival') };
   next = { ...next, winner: winnerOf(next, p.report.oblivion) };
   if (next.winner) return next;
   next = rollShop(next, random);

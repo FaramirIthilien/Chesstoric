@@ -4,6 +4,7 @@ import { findBandit } from './data/bandits';
 import { TECH_BY_ERA, type TraitId } from './data/traits';
 import { ABILITY_VALUES as AV, NEAR_RADIUS, PASSIVE_VALUES as PV } from './data/abilities';
 import { BOARD_COLS, BOARD_ROWS } from './data/rules';
+import { DEFAULT_ARENA, RULE_VALUES as RV, getArena, terrainAt, type ArenaDefinition, type TerrainInfo } from './data/arenas';
 import { activeTier } from './synergies';
 
 // Motor de combate (Fase 4). TypeScript puro y determinista: el azar (esquiva y crítico) entra
@@ -124,6 +125,8 @@ export type TraitCounts = Partial<Record<TraitId, number>>;
 
 export interface Combat {
   time: number;
+  /** Arena (id): terreno por casilla y regla de la batalla. */
+  arenaId: string;
   fighters: Fighter[];
   /** Eventos del último paso. */
   events: CombatEvent[];
@@ -214,14 +217,22 @@ function makeFighter(unit: ArmyUnit, side: Side): Fighter {
   };
 }
 
-/** Arma el combate. Antigüedad suma vida al empezar (se cuenta con el tablero inicial). */
-export function createCombat(playerBoard: readonly ArmyUnit[], enemyBoard: readonly ArmyUnit[]): Combat {
+/**
+ * Arma el combate en una arena. Antigüedad suma vida al empezar (se cuenta con el tablero inicial).
+ * Quien quedó parado en agua u obstáculos (o dos en la misma casilla) se corre a la libre más cercana.
+ */
+export function createCombat(
+  playerBoard: readonly ArmyUnit[],
+  enemyBoard: readonly ArmyUnit[],
+  arenaId: string = DEFAULT_ARENA,
+): Combat {
   const fighters = [
     ...playerBoard.map((u) => makeFighter(u, 'player')),
     ...enemyBoard.map((u) => makeFighter(u, 'enemy')),
   ];
   const combat: Combat = {
     time: 0,
+    arenaId,
     fighters,
     events: [],
     over: false,
@@ -229,17 +240,46 @@ export function createCombat(playerBoard: readonly ArmyUnit[], enemyBoard: reado
     traits: { player: {}, enemy: {} },
     nextSummon: 1,
   };
+  const placed: Fighter[] = [];
+  for (const f of fighters) {
+    const clash = placed.some((o) => o.cell.row === f.cell.row && o.cell.col === f.cell.col);
+    if (clash || !terrainOf(combat, f.cell).walkable) {
+      f.cell = nearestFree(combat, f.cell, f, placed) ?? f.cell;
+      f.home = { ...f.cell };
+    }
+    placed.push(f);
+  }
   updateTraits(combat);
   for (const f of fighters) {
     const bonus = tier(combat, f.side, 'antiguedad');
     f.maxHp += bonus;
     f.hp += bonus;
+    // Emboscada (Teutoburgo): quien empieza en el bosque arranca con Determinación.
+    if (arena(combat).rule === 'emboscada' && terrainOf(combat, f.cell).id === 'bosque') {
+      f.resolve = Math.min(f.stats.maxResolve, f.resolve + RV.emboscada);
+    }
   }
   checkEnd(combat);
   return combat;
 }
 
 // ── Consultas ──────────────────────────────────────────────────────
+
+export function arena(c: Combat): ArenaDefinition {
+  return getArena(c.arenaId ?? DEFAULT_ARENA);
+}
+
+export function terrainOf(c: Combat, cell: Cell): TerrainInfo {
+  return terrainAt(arena(c), cell.row, cell.col);
+}
+
+/** Alcance efectivo: colina (+1 a distancia) y niebla de Austerlitz (−1 los primeros segundos). */
+export function rangeOf(c: Combat, f: Fighter): number {
+  let range = f.stats.range;
+  if (range >= 2) range += terrainOf(c, f.cell).rangeBonus;
+  if (arena(c).rule === 'niebla' && c.time < RV.niebla) range -= 1;
+  return Math.max(1, range);
+}
 
 export function distance(a: Cell, b: Cell): number {
   return Math.max(Math.abs(a.row - b.row), Math.abs(a.col - b.col));
@@ -339,7 +379,12 @@ export function attackSpeedOf(c: Combat, f: Fighter): number {
     sumEffect(f, 'speed', c.time) +
     PV.granKan * f.speedStacks +
     (f.enraged ? PV.libertad.speed : 0);
-  return f.stats.attackSpeed * (1 + bonus / 100);
+  let mult = 1 + bonus / 100;
+  const rule = arena(c).rule;
+  if (rule === 'invierno') mult *= RV.invierno;
+  if (rule === 'carga-final' && c.time >= RV.cargaFinal.from) mult *= RV.cargaFinal.speed;
+  if (rule === 'lluvia' && f.stats.range >= 2) mult *= RV.lluvia;
+  return f.stats.attackSpeed * mult;
 }
 
 export function techOf(c: Combat, f: Fighter): number {
@@ -395,6 +440,14 @@ function damageMultiplier(c: Combat, source: Fighter, target: Fighter): number {
   const yi =
     allyAlive(c, target, 'yi') && aliveCount(c, target.side) < aliveCount(c, source.side);
   if (yi) mult *= 1 - PV.myeongnyang;
+  // Terreno y regla de la arena
+  const at = terrainOf(c, source.cell);
+  const df = terrainOf(c, target.cell);
+  mult *= at.damageDealt * df.damageTaken;
+  const rule = arena(c).rule;
+  if (rule === 'flancos' && (source.cell.col <= 1 || source.cell.col >= BOARD_COLS - 2)) mult *= RV.flancos;
+  if (rule === 'abordaje' && source.stats.range <= 1) mult *= RV.abordaje;
+  if (rule === 'falange' && df.id === 'barro') mult *= RV.falange;
   return mult;
 }
 
@@ -523,6 +576,11 @@ function occupied(c: Combat, cell: Cell, except?: Fighter): boolean {
   );
 }
 
+/** Casilla dentro de la arena, pisable y sin nadie. */
+function free(c: Combat, cell: Cell, except?: Fighter): boolean {
+  return inBounds(cell) && terrainOf(c, cell).walkable && !occupied(c, cell, except);
+}
+
 const NEIGHBORS: readonly Cell[] = [
   { row: -1, col: 0 },
   { row: 1, col: 0 },
@@ -534,33 +592,74 @@ const NEIGHBORS: readonly Cell[] = [
   { row: 1, col: 1 },
 ];
 
-/** Avanza una casilla hacia el objetivo si alguna lo acerca. */
-function stepToward(c: Combat, f: Fighter, target: Fighter): void {
-  const current = distance(f.cell, target.cell);
-  let best: Cell | null = null;
-  let bestScore = Infinity;
-  for (const d of NEIGHBORS) {
-    const cell = { row: f.cell.row + d.row, col: f.cell.col + d.col };
-    if (!inBounds(cell) || occupied(c, cell, f)) continue;
-    const dist = distance(cell, target.cell);
-    if (dist >= current) continue;
-    const score = dist * 100 + (cell.row - target.cell.row) ** 2 + (cell.col - target.cell.col) ** 2;
-    if (score < bestScore) {
-      best = cell;
-      bestScore = score;
+/**
+ * Avanza una casilla por el camino más corto hasta quedar a tiro del objetivo, rodeando el agua,
+ * los obstáculos y a las otras unidades (búsqueda en anchura sobre la grilla de 8 × 7).
+ * Si no hay camino, se acerca como pueda. Devuelve la casilla nueva, o null si no se movió.
+ */
+function stepToward(c: Combat, f: Fighter, target: Fighter): Cell | null {
+  const range = rangeOf(c, f);
+  const key = (cell: Cell) => cell.row * ARENA_COLS + cell.col;
+  const prev = new Map<number, number>();
+  const start = key(f.cell);
+  prev.set(start, -1);
+  const queue: Cell[] = [f.cell];
+  let goal: Cell | null = null;
+  while (queue.length > 0) {
+    const cell = queue.shift()!;
+    if (key(cell) !== start && distance(cell, target.cell) <= range) {
+      goal = cell;
+      break;
+    }
+    for (const d of NEIGHBORS) {
+      const next = { row: cell.row + d.row, col: cell.col + d.col };
+      if (!free(c, next, f) || prev.has(key(next))) continue;
+      prev.set(key(next), key(cell));
+      queue.push(next);
     }
   }
-  if (best) f.cell = best;
+  let step: Cell | null = null;
+  if (goal) {
+    let k = key(goal);
+    while (prev.get(k) !== start) k = prev.get(k)!;
+    step = { row: Math.floor(k / ARENA_COLS), col: k % ARENA_COLS };
+  } else {
+    // Sin camino: la casilla vecina libre que más lo acerque.
+    const current = distance(f.cell, target.cell);
+    let bestScore = Infinity;
+    for (const d of NEIGHBORS) {
+      const cell = { row: f.cell.row + d.row, col: f.cell.col + d.col };
+      if (!free(c, cell, f)) continue;
+      const dist = distance(cell, target.cell);
+      if (dist >= current) continue;
+      const score = dist * 100 + (cell.row - target.cell.row) ** 2 + (cell.col - target.cell.col) ** 2;
+      if (score < bestScore) {
+        step = cell;
+        bestScore = score;
+      }
+    }
+  }
+  if (step) f.cell = step;
+  return step;
+}
+
+/** Segundos para entrar a una casilla: terreno y regla de la arena. */
+function moveTime(c: Combat, cell: Cell): number {
+  const rule = arena(c).rule;
+  const factor = rule === 'carrera' ? RV.carrera : rule === 'llanura' ? RV.llanura : 1;
+  return MOVE_TIME * terrainOf(c, cell).moveFactor * factor;
 }
 
 /** La casilla libre más cercana a `cell` (ella misma si está libre). */
-function nearestFree(c: Combat, cell: Cell, except?: Fighter): Cell | null {
+function nearestFree(c: Combat, cell: Cell, except?: Fighter, among?: readonly Fighter[]): Cell | null {
+  const taken = (cand: Cell) =>
+    among ? among.some((o) => o !== except && o.cell.row === cand.row && o.cell.col === cand.col) : occupied(c, cand, except);
   for (let radius = 0; radius < Math.max(ARENA_ROWS, ARENA_COLS); radius++) {
     for (let dr = -radius; dr <= radius; dr++) {
       for (let dc = -radius; dc <= radius; dc++) {
         if (Math.max(Math.abs(dr), Math.abs(dc)) !== radius) continue;
         const candidate = { row: cell.row + dr, col: cell.col + dc };
-        if (inBounds(candidate) && !occupied(c, candidate, except)) return candidate;
+        if (inBounds(candidate) && terrainOf(c, candidate).walkable && !taken(candidate)) return candidate;
       }
     }
   }
@@ -653,7 +752,7 @@ function cast(c: Combat, f: Fighter, target: Fighter | null, ability: string): v
       // Atraviesa: queda en la casilla libre más lejana de su columna.
       for (let row = dir === -1 ? 0 : ARENA_ROWS - 1; row !== f.cell.row; row -= dir) {
         const cell = { row, col: f.cell.col };
-        if (!occupied(c, cell, f)) {
+        if (free(c, cell, f)) {
           f.cell = cell;
           break;
         }
@@ -773,7 +872,7 @@ export function stepCombat(c: Combat, random: Random, dt = COMBAT_DT): Combat {
     }
     const goal = acquireTarget(c, f);
     if (!goal) continue;
-    if (distance(f.cell, goal.cell) <= f.stats.range) {
+    if (distance(f.cell, goal.cell) <= rangeOf(c, f)) {
       f.attackTimer -= dt;
       if (f.attackTimer <= 0) {
         attack(c, f, goal, random);
@@ -783,8 +882,8 @@ export function stepCombat(c: Combat, random: Random, dt = COMBAT_DT): Combat {
       f.attackTimer = Math.max(f.attackTimer, FIRST_ATTACK_DELAY / 2);
       f.moveTimer -= dt;
       if (f.moveTimer <= 0) {
-        stepToward(c, f, goal);
-        f.moveTimer = MOVE_TIME;
+        const moved = stepToward(c, f, goal);
+        f.moveTimer = moved ? moveTime(c, moved) : MOVE_TIME / 2;
       }
     }
   }
@@ -797,7 +896,7 @@ function attack(c: Combat, f: Fighter, target: Fighter, random: Random): void {
   f.resolve = Math.min(f.stats.maxResolve, f.resolve + DETERMINATION_ON_ATTACK);
   for (let i = 0; i < hits && active(target, c.time); i++) {
     emit(c, { kind: 'attack', source: f.id, target: target.id });
-    if (random() * 100 < memberTier(c, target, 'oriental')) {
+    if (random() * 100 < memberTier(c, target, 'oriental') + terrainOf(c, target.cell).dodge) {
       emit(c, { kind: 'dodge', source: f.id, target: target.id });
       continue;
     }

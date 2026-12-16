@@ -17,6 +17,7 @@ import { RETREAT_WINDOW } from '../../core/data/rules';
 import { activeTier } from '../../core/synergies';
 import { canRetreat, finishRound, opponentOf, retreatRound } from '../../core/round';
 import { world } from '../../ui3d/world';
+import { difficultyStars, getArena } from '../../core/data/arenas';
 import { CombatView } from '../../ui3d/combatView';
 import { FONT, GOLD, GREEN, MUTED, RED, TEXT, addPanel, makeButton, type ButtonHandle } from '../theme';
 import type { PlanningScene } from './PlanningScene';
@@ -70,9 +71,11 @@ export class CombatScene extends Scene {
   create(): void {
     const sandbox = this.state === null;
     const vsRival = this.state !== null && opponentOf(this.state) === 'rival';
+    const arena = getArena(this.combat.arenaId);
+    const place = arena.year ? ` · ${arena.name} (${arena.year})` : '';
     const title = this.state
-      ? `Ronda ${this.state.round} · combate contra ${vsRival ? 'el rival' : 'los bandidos'}`
-      : 'Simulador de combate';
+      ? `Ronda ${this.state.round} · contra ${vsRival ? 'el rival' : 'los bandidos'}${place}`
+      : `Simulador de combate${place}`;
     this.add.text(24, 18, 'Chesstoric', { fontFamily: FONT, fontSize: '32px', color: GOLD, stroke: '#1d140c', strokeThickness: 4 }).setDepth(1);
     this.add
       .text(640, 30, title, {
@@ -96,6 +99,17 @@ export class CombatScene extends Scene {
     this.retreatButton = makeButton(this, 1128, 204, 220, 'Retirada', () => this.onRetreat(), { accent: 0x9a6a4a });
     this.retreatButton.setVisible(vsRival);
     makeButton(this, 1128, 258, 220, 'Saltar al final', () => this.skip(), { height: 34, fontSize: 15 });
+    if (arena.rule !== 'ninguna') {
+      this.add
+        .text(1128, 330, `${arena.ruleName} ${difficultyStars(arena)}\n${arena.ruleText}`, {
+          fontFamily: FONT,
+          fontSize: '13px',
+          color: GOLD,
+          align: 'center',
+          wordWrap: { width: 236 },
+        })
+        .setOrigin(0.5, 0);
+    }
     this.add
       .text(1128, 284, `La Retirada se puede elegir\nen los primeros ${RETREAT_WINDOW} s.`, { fontFamily: FONT, fontSize: '12px', color: MUTED, align: 'center' })
       .setOrigin(0.5, 0)

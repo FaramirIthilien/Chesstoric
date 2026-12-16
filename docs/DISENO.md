@@ -1,4 +1,4 @@
-# Chesstoric — Documento de diseño (v1.6)
+# Chesstoric — Documento de diseño (v1.7)
 
 > Fase 1. Una página con las reglas del MVP. Los números son un punto de partida: se ajustan jugando.
 
@@ -239,6 +239,39 @@ Lo que el diseño dejaba abierto y quedó definido al construir el motor (Fase 4
 - **Antigüedad:** la vida extra se suma al empezar el combate (no se pierde con el destierro). Las otras sinergias sí se recalculan al momento.
 - **Bandidos:** ronda 1, 2 bandidos; ronda 2, 2 bandidos y un arquero; ronda 3, además, su jefe. El rival de IA pelea contra sus propios bandidos.
 
+## Arenas (v1.7)
+
+Desde la ronda 4, cada combate contra el rival se pelea en una batalla histórica. Las 10 se barajan al empezar la partida y rotan en ese orden; contra los bandidos se pelea en campo abierto. En la planificación se ve la arena de la ronda (nombre, dificultad, regla) y el terreno sobre el tablero, para ubicar a los personajes.
+
+Las arenas son **asimétricas**: cada mitad tiene el terreno de un bando de la batalla real. Por ahora el jugador siempre pelea desde abajo (se completa con una mecánica nueva).
+
+**Terreno por casilla**
+
+| Terreno | Efecto |
+|---|---|
+| Agua, obstáculo | No se puede pisar ni ubicar. El combate busca el camino más corto rodeándolos |
+| Barro o nieve | Cuesta el doble moverse |
+| Bosque | ×1.5 para moverse; +20% de esquiva para quien está ahí |
+| Colina | ×1.5 para moverse; +10% de daño y +1 de alcance a distancia |
+| Ruinas | ×1.5 para moverse; quien está ahí recibe 20% menos daño |
+
+**Las 10 batallas**
+
+| Arena | Año | Dificultad | Regla |
+|---|---|---|---|
+| Cannas | 216 a. C. | ★☆☆ | Envolvimiento: las dos columnas de cada costado hacen +15% de daño |
+| Maratón | 490 a. C. | ★★☆ | A la carrera: todos se mueven el doble de rápido |
+| Gaugamela (Alejandro Magno) | 331 a. C. | ★☆☆ | Llanura allanada: movimiento 50% más rápido |
+| Pidna (Macedonia contra Roma) | 168 a. C. | ★★☆ | Falange rota: en el barro se recibe +15% de daño |
+| Teutoburgo (Roma pierde en Germania) | 9 d. C. | ★★★ | Emboscada: quien empieza en el bosque arranca con +30 de Determinación |
+| Sekigahara | 1600 | ★★☆ | Lluvia: las unidades a distancia atacan 15% más lento |
+| Trafalgar (barcos trabados) | 1805 | ★★★ | Abordaje: el cuerpo a cuerpo hace +15% de daño |
+| Austerlitz | 1805 | ★★☆ | Niebla: −1 de alcance los primeros 6 s |
+| Maipú | 1818 | ★☆☆ | Carga final: desde los 15 s, +25% de velocidad de ataque |
+| Stalingrado (adelanto de una expansión al siglo XX) | 1942 | ★★★ | Invierno: todos atacan 15% más lento |
+
+Mapas y números en `src/core/data/arenas.ts`.
+
 ## Fin de partida
 
 Gana el jugador que deja al otro en 0 de vida. Botón "Jugar de nuevo" crea una partida nueva.
@@ -249,6 +282,7 @@ Gana el jugador que deja al otro en 0 de vida. Botón "Jugar de nuevo" crea una 
 - [x] Victoria fulminante (menos de 10 s): con el ritmo de la v1.6 sale en ~1 de cada 10 combates contra el rival.
 - [ ] Revisar si la Revancha remonta demasiado rápido cuando se junta con el multiplicador ×1.5 de Resiliencia.
 - [ ] Música y sonido: para más adelante.
+- [ ] Arenas asimétricas: hoy el lado de abajo gana entre 43% y 65% según la arena (Stalingrado 32%). Falta la mecánica nueva que decide los lados.
 - [ ] La IA recibe los informes de Genio militar pero todavía no los usa para ubicar su tablero.
 
 - [x] Lutero ignora aturdimientos y desplazamientos pero sí puede ser desterrado por Descartes: lo dice el texto de su pasiva.

@@ -10,12 +10,15 @@ import {
   removeUnit,
   runBatch,
   sandboxCombat,
+  setArena,
   setSide,
   swapSides,
   unitAtArena,
   type Sandbox,
 } from '../../core/sandbox';
 import { world } from '../../ui3d/world';
+import { ARENAS, difficultyStars, getArena } from '../../core/data/arenas';
+import { arenaDetail } from './PlanningScene';
 import type { PlanningScene } from './PlanningScene';
 import {
   COST_COLOR,
@@ -54,6 +57,7 @@ export class SimulatorScene extends Scene {
   private results!: GameObjects.Text;
   private detail!: GameObjects.Text;
   private rankButtons: ButtonHandle[] = [];
+  private arenaButton!: ButtonHandle;
   private lastResult = '';
 
   constructor() {
@@ -135,13 +139,16 @@ export class SimulatorScene extends Scene {
       lineSpacing: 2,
     });
 
-    makeButton(this, RIGHT_X, 110, 236, 'Mirar el combate', () => this.onWatch(), { height: 52, fontSize: 20 });
-    makeButton(this, RIGHT_X, 172, 236, `Simular ${BATCH_RUNS} veces`, () => this.onBatch());
-    makeButton(this, RIGHT_X, 222, 236, 'Usar mi tablero abajo', () => this.onCopyBoard('player'));
-    makeButton(this, RIGHT_X, 272, 236, 'Usar mi tablero arriba', () => this.onCopyBoard('enemy'));
-    makeButton(this, RIGHT_X, 322, 236, 'Intercambiar lados', () => this.update_(swapSides(this.sandbox)));
-    makeButton(this, RIGHT_X, 372, 236, 'Limpiar', () => this.update_(createSandbox()), { height: 34, fontSize: 15 });
-    makeButton(this, RIGHT_X, 420, 236, 'Volver a la partida', () => this.onBack(), { height: 38, accent: 0x9a6a4a });
+    makeButton(this, RIGHT_X, 104, 236, 'Mirar el combate', () => this.onWatch(), { height: 48, fontSize: 20 });
+    makeButton(this, RIGHT_X, 160, 236, `Simular ${BATCH_RUNS} veces`, () => this.onBatch());
+    this.arenaButton = makeButton(this, RIGHT_X, 208, 236, '', () => this.onNextArena(), { height: 40, fontSize: 15 });
+    this.arenaButton.bg.on('pointerover', () => this.detail.setText(arenaDetail(getArena(this.sandbox.arena))));
+    this.arenaButton.bg.on('pointerout', () => this.detail.setText(detailFor(this.selected, this.rank)));
+    makeButton(this, RIGHT_X, 256, 236, 'Usar mi tablero abajo', () => this.onCopyBoard('player'), { height: 38, fontSize: 15 });
+    makeButton(this, RIGHT_X, 300, 236, 'Usar mi tablero arriba', () => this.onCopyBoard('enemy'), { height: 38, fontSize: 15 });
+    makeButton(this, RIGHT_X, 344, 236, 'Intercambiar lados', () => this.update_(swapSides(this.sandbox)), { height: 38, fontSize: 15 });
+    makeButton(this, RIGHT_X, 386, 236, 'Limpiar', () => this.update_(createSandbox(this.sandbox.arena)), { height: 32, fontSize: 14 });
+    makeButton(this, RIGHT_X, 424, 236, 'Volver a la partida', () => this.onBack(), { height: 34, accent: 0x9a6a4a, fontSize: 15 });
 
     addPanel(this, 992, 448, 276, 258);
     this.results = this.add.text(1014, 470, '', {
@@ -172,6 +179,12 @@ export class SimulatorScene extends Scene {
   private update_(sandbox: Sandbox): void {
     this.sandbox = sandbox;
     this.render();
+  }
+
+  /** Pasa a la arena siguiente (las 10 batallas y el campo abierto). */
+  onNextArena(): void {
+    const i = ARENAS.findIndex((a) => a.id === this.sandbox.arena);
+    this.update_(setArena(this.sandbox, ARENAS[(i + 1) % ARENAS.length].id));
   }
 
   onCell(row: number, col: number): void {
@@ -237,6 +250,9 @@ export class SimulatorScene extends Scene {
     this.layer = [];
 
     const w = world();
+    const arena = getArena(this.sandbox.arena);
+    w.setArena(arena);
+    this.arenaButton.setText(`Arena: ${arena.name} ${arena.year ? difficultyStars(arena) : ''}`.trim());
     w.setBenchVisible(false);
     w.setView('arena');
     w.timeScale = 1;

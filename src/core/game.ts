@@ -2,6 +2,7 @@ import type { GameState, PlayerState, Random } from './types';
 import { BENCH_SIZE, STARTING_HP, STARTING_LOYALTY } from './data/rules';
 import { createPool } from './pool';
 import { rollShop } from './shop';
+import { shuffleArenas } from './arena';
 
 export function createPlayer(): PlayerState {
   return {
@@ -33,9 +34,11 @@ export function createGame(random: Random): GameState {
     rival: createPlayer(),
     nextInstanceId: 1,
     winner: null,
+    arenaOrder: [],
     lastRound: null,
   };
-  return withSide(rollShop(state, random), 'rival', (s) => rollShop(s, random));
+  const rolled = withSide(rollShop(state, random), 'rival', (s) => rollShop(s, random));
+  return { ...rolled, arenaOrder: shuffleArenas(random) };
 }
 
 /**

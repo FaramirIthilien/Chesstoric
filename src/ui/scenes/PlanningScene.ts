@@ -39,6 +39,8 @@ import {
   retreatBeforeCombat,
 } from '../../core/round';
 import { world, type BoardSpot } from '../../ui3d/world';
+import { arenaFor } from '../../core/arena';
+import { TERRAIN, difficultyStars, getArena, terrainAt, type ArenaDefinition } from '../../core/data/arenas';
 import {
   COST_COLOR,
   FONT,
@@ -63,7 +65,7 @@ import {
 const BOARD_Y = 96;
 /** El tablero del jugador ocupa las filas 4 a 7 de la arena 3D (la 4 es su frente). */
 const PLAYER_ROW0 = BOARD_ROWS;
-const INFO_Y = 64;
+const INFO_Y = 80;
 const CARD_W = 170;
 const CARD_H = 104;
 const CARD_GAP = 12;
@@ -292,6 +294,14 @@ export class PlanningScene extends Scene {
     this.text(1256, 16, `Lealtad ${player.loyalty}   ·   ${eternityLabel(player.eternity)} (${xpText})`, 19, TEXT).setOrigin(1, 0);
     this.text(1256, 44, `Vida ${player.hp}   ·   Rival ${rival.hp} (${eternityLabel(rival.eternity)})`, 16, MUTED).setOrigin(1, 0);
     this.text(640, 30, `Ronda ${this.state.round} · contra ${vsRival ? 'el rival' : 'los bandidos'}`, 20, GOLD).setOrigin(0.5);
+    const arena = arenaFor(this.state);
+    const arenaLine = vsRival
+      ? `${arena.name} (${arena.year}) ${difficultyStars(arena)} · ${arena.ruleName}`
+      : 'Campo abierto';
+    const arenaText = this.text(640, 54, arenaLine, 15, TEXT).setOrigin(0.5);
+    arenaText.setInteractive({ useHandCursor: true });
+    arenaText.on('pointerover', () => this.showDetail(arenaDetail(arena)));
+    arenaText.on('pointerout', () => this.showDetail(null));
 
     const extras = [`Gloria ${player.glory}`, `Resiliencia ${player.resilience}`];
     if (player.freeRerolls > 0) extras.push(`Refrescos gratis ${player.freeRerolls}`);
@@ -392,6 +402,7 @@ export class PlanningScene extends Scene {
   /** Pone las figuras del jugador en el tablero y la banca 3D. */
   private sync3d(snap: boolean): void {
     const w = world();
+    w.setArena(arenaFor(this.state));
     w.setBenchVisible(true);
     w.setView('planning');
     w.timeScale = 1;
@@ -425,8 +436,7 @@ export class PlanningScene extends Scene {
       if (this.dragging) {
         const actor = w.actors.get(this.dragging);
         const ground = w.groundAt(pointer.x, pointer.y);
-        if (actor && ground) actor.place(ground.setY(0), true);
-        if (actor) actor.root.position.y = 0.35;
+        if (actor && ground) actor.place(ground.setY(0.35), true);
         const pos = positionAt(pointer.x, pointer.y);
         w.highlight(pos ? toSpot(pos) : null);
         return;
@@ -437,9 +447,17 @@ export class PlanningScene extends Scene {
       if (unit) {
         this.info.setText(`${getUnit(unit.defId).name} · ${rankLabel(unit.rank)}`);
         this.showDetail(unitDetail(unit.defId, unit.rank));
-      } else if (this.info.text) {
-        this.info.setText('');
-        this.showDetail(null);
+      } else {
+        // Sin figura bajo el mouse: el terreno de la casilla, si hay tablero.
+        const cell = w.cellAt(pointer.x, pointer.y);
+        const t = cell ? terrainAt(arenaFor(this.state), cell.row, cell.col) : null;
+        if (t && t.id !== 'llano') {
+          this.info.setText(t.name);
+          this.showDetail(`${t.name}\n\n${t.text}`);
+        } else if (this.info.text) {
+          this.info.setText('');
+          this.showDetail(null);
+        }
       }
     });
     this.input.on('pointerup', (pointer: { x: number; y: number }) => {
@@ -530,7 +548,8 @@ export class PlanningScene extends Scene {
   showSummary(report: RoundReport): void {
     const { x, y } = this.openOverlay(600, 420);
     const p = report.player;
-    this.overlayText(x + 30, y + 24, `Ronda ${report.round} · ${RESULT_TITLE[p.result]}`, 26, p.result === 'win' ? GOLD : RED);
+    const where = report.vsBandits || !report.arena ? '' : ` en ${getArena(report.arena).name}`;
+    this.overlayText(x + 30, y + 24, `Ronda ${report.round} · ${RESULT_TITLE[p.result]}${where}`, 26, p.result === 'win' ? GOLD : RED);
     this.overlayText(x + 30, y + 70, sideLines(report, p).join('\n'), 15, TEXT, 540);
     const r = report.rival;
     const rivalLine = report.vsBandits
@@ -586,6 +605,21 @@ function sideLines(report: RoundReport, p: RoundSideReport): string[] {
   lines.push(`Ingreso: +${p.income} de Lealtad y +2 XP de Eternidad.`);
   if (report.vsBandits) lines.push('Contra los bandidos no hay hazañas.');
   return lines;
+}
+
+/** Texto del panel de detalle para una arena: historia, regla y terrenos que tiene. */
+export function arenaDetail(arena: ArenaDefinition): string {
+  const kinds = [...new Set(arena.terrain.flat())].filter((t) => t !== 'llano');
+  const lines = [
+    arena.year ? `${arena.name} (${arena.year})` : arena.name,
+    `Dificultad del terreno: ${difficultyStars(arena)}`,
+    '',
+    arena.history,
+    '',
+    `${arena.ruleName}: ${arena.ruleText}`,
+  ];
+  if (kinds.length) lines.push('', ...kinds.map((t) => `${TERRAIN[t].name}: ${TERRAIN[t].text}`));
+  return lines.join('\n');
 }
 
 function traitDetail(id: TraitId, count: number): string {

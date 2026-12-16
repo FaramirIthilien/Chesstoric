@@ -1,6 +1,7 @@
 import type { Random, Rank } from './types';
 import { BOARD_COLS, BOARD_ROWS } from './data/rules';
-import { combatResult, createCombat, simulateCombat, type ArmyUnit, type Cell, type Combat, type Side } from './combat';
+import { combatResult, createCombat, simulateCombat, toArena, type ArmyUnit, type Cell, type Combat, type Side } from './combat';
+import { DEFAULT_ARENA, getArena, terrainAt } from './data/arenas';
 
 // Simulador de combate: armás los dos lados a mano (cualquier personaje, bandido y rango) y
 // los hacés pelear, una vez para mirarlo o muchas para sacar estadísticas de balance.
@@ -10,10 +11,23 @@ export interface Sandbox {
   player: ArmyUnit[];
   enemy: ArmyUnit[];
   nextId: number;
+  /** Arena del combate (id). */
+  arena: string;
 }
 
-export function createSandbox(): Sandbox {
-  return { player: [], enemy: [], nextId: 1 };
+export function createSandbox(arena: string = DEFAULT_ARENA): Sandbox {
+  return { player: [], enemy: [], nextId: 1, arena };
+}
+
+/** Cambia la arena; las unidades que quedan sobre agua u obstáculos se sacan. */
+export function setArena(sandbox: Sandbox, arena: string): Sandbox {
+  const a = getArena(arena);
+  const keep = (side: Side) => (u: ArmyUnit) => {
+    if (!('row' in u.position)) return false;
+    const cell = toArena(side, u.position);
+    return terrainAt(a, cell.row, cell.col).walkable;
+  };
+  return { ...sandbox, arena, player: sandbox.player.filter(keep('player')), enemy: sandbox.enemy.filter(keep('enemy')) };
 }
 
 /** Lado y casilla de su tablero (fila 0 = adelante) para una casilla de la arena. */
@@ -32,8 +46,9 @@ export function unitAtArena(sandbox: Sandbox, cell: Cell): ArmyUnit | null {
   return at(sandbox[side], row, col);
 }
 
-/** Pone una unidad en una casilla de la arena (reemplaza a la que haya). */
+/** Pone una unidad en una casilla de la arena (reemplaza a la que haya). En agua u obstáculos, no. */
 export function placeUnit(sandbox: Sandbox, cell: Cell, defId: string, rank: Rank): Sandbox {
+  if (!terrainAt(getArena(sandbox.arena), cell.row, cell.col).walkable) return sandbox;
   const { side, row, col } = fromArena(cell);
   const unit: ArmyUnit = { instanceId: `s${sandbox.nextId}`, defId, rank, position: { row, col } };
   const kept = sandbox[side].filter((u) => u !== at(sandbox[side], row, col));
@@ -62,7 +77,7 @@ export function swapSides(sandbox: Sandbox): Sandbox {
 }
 
 export function sandboxCombat(sandbox: Sandbox): Combat {
-  return createCombat(sandbox.player, sandbox.enemy);
+  return createCombat(sandbox.player, sandbox.enemy, sandbox.arena);
 }
 
 export interface BatchStats {

@@ -1,5 +1,6 @@
 import type { GameState, PlayerState, Position, UnitInstance } from './types';
 import { BENCH_SIZE, BOARD_COLS, BOARD_ROWS } from './data/rules';
+import { arenaFor, terrainAt } from './data/arenas';
 
 // Banca, tablero y fusión de rangos. Todas las funciones devuelven estado nuevo.
 
@@ -69,6 +70,10 @@ export function canMoveUnit(state: GameState, instanceId: string, to: Position):
   const entersBoard = isBench(unit.position) && !isBench(to);
   if (entersBoard && !occupant && player.board.length >= player.eternity) {
     return `Con Eternidad ${player.eternity} entran ${player.eternity} unidades en el tablero`;
+  }
+  if (!isBench(to)) {
+    const terrain = terrainAt(arenaFor(state), BOARD_ROWS + to.row, to.col);
+    if (!terrain.walkable) return `Ahí hay ${terrain.name.toLowerCase()}: en esta batalla no se puede ubicar`;
   }
   return null;
 }

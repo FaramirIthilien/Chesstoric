@@ -4,6 +4,8 @@ import { BENCH_SIZE, BOARD_COLS } from '../core/data/rules';
 import { ARENA_ROWS } from '../core/combat';
 import { Actor } from './actor';
 import { Effects } from './effects';
+import { TerrainLayer } from './terrain';
+import { DEFAULT_ARENA, getArena, type ArenaDefinition } from '../core/data/arenas';
 
 // Mundo 3D (Three.js): tablero, banca, luces, cámara y figuras. Se dibuja en su propio canvas,
 // justo detrás del canvas de Phaser (que es transparente y lleva la interfaz). Los dos tienen la
@@ -41,6 +43,8 @@ export class World3D {
   /** Multiplica el tiempo de animaciones y efectos (velocidad del combate). */
   timeScale = 1;
   private bench = new THREE.Group();
+  private terrain: TerrainLayer;
+  private arenaId = '';
   private highlightMesh: THREE.Mesh;
   private raycaster = new THREE.Raycaster();
   private ground = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
@@ -78,6 +82,9 @@ export class World3D {
     this.buildLights();
     this.buildBoard();
     this.buildBench();
+    this.terrain = new TerrainLayer(this.texture('assets/art/wood.png', 3));
+    this.scene.add(this.terrain.group);
+    this.setArena(getArena(DEFAULT_ARENA));
     this.highlightMesh = new THREE.Mesh(
       new THREE.PlaneGeometry(0.94, 0.94),
       new THREE.MeshBasicMaterial({ color: 0xffe28a, transparent: true, opacity: 0.35, depthWrite: false }),
@@ -227,6 +234,7 @@ export class World3D {
       if (actor.gone) this.removeActor(id);
     }
     this.effects.update(dt);
+    this.terrain.update(real);
     this.renderer.render(this.scene, this.camera);
   }
 
@@ -234,7 +242,14 @@ export class World3D {
 
   /** Centro de una casilla de la arena (fila 0 a 7, columna 0 a 6), sobre el tablero. */
   cellWorld(row: number, col: number): THREE.Vector3 {
-    return new THREE.Vector3(col - (BOARD_COLS - 1) / 2, 0, row - (ARENA_ROWS - 1) / 2);
+    return new THREE.Vector3(col - (BOARD_COLS - 1) / 2, this.terrain?.heightAt(row, col) ?? 0, row - (ARENA_ROWS - 1) / 2);
+  }
+
+  /** Pone el terreno de una arena (agua, obstáculos, colinas, clima…). */
+  setArena(arena: ArenaDefinition): void {
+    if (arena.id === this.arenaId) return;
+    this.arenaId = arena.id;
+    this.terrain.build(arena, (row, col) => new THREE.Vector3(col - (BOARD_COLS - 1) / 2, 0, row - (ARENA_ROWS - 1) / 2));
   }
 
   benchWorld(slot: number): THREE.Vector3 {

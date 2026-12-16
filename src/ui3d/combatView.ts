@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { isBanished, type Combat, type CombatEvent, type Fighter } from '../core/combat';
 import type { Actor } from './actor';
 import type { World3D } from './world';
+import { getArena } from '../core/data/arenas';
 
 // Lleva un combate de core/ al mundo 3D: crea las figuras, las mueve hacia su casilla, las hace
 // mirar a su objetivo y convierte cada evento del motor en animaciones y efectos.
@@ -24,6 +25,7 @@ export class CombatView {
   /** Arma la escena: saca lo que hubiera y pone a todos en su casilla. */
   start(): void {
     this.w.clearActors();
+    this.w.setArena(getArena(this.combat.arenaId));
     this.w.setBenchVisible(false);
     this.w.setView('arena');
     this.w.highlight(null);

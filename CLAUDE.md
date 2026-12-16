@@ -25,6 +25,7 @@ Antes de dar un cambio por terminado: `npm run build`, `npm run test:run` y `npm
 - `src/core/`: reglas del juego en TypeScript puro. **Nunca importa Phaser.** El estado es data serializable descrita con interfaces; no hay clases.
 - `src/core/data/`: datos estáticos (personajes, rasgos, habilidades, bandidos, reglas) con helpers de búsqueda.
 - `src/core/combat.ts` (motor de combate), `round.ts` (rondas y economía) y `ai.ts` (IA rival): el azar siempre entra como parámetro `Random`.
+- `src/core/data/arenas.ts` + `src/core/arena.ts`: las 10 batallas (terreno por casilla, regla, dificultad) y qué arena toca en cada ronda. `src/ui3d/terrain.ts` las dibuja en 3D.
 - `src/core/sandbox.ts`: simulador de combate (armado libre de los dos lados y estadísticas con `runBatch`).
 - `src/ui/scenes/`: escenas de Phaser (`PlanningScene`, `CombatScene`, `SimulatorScene`). Solo dibujan el estado de `core/` y llaman a sus funciones. Piezas compartidas en `src/ui/theme.ts`.
 - `src/ui3d/`: tablero, banca y personajes en 3D (Three.js), dibujados detrás del canvas de Phaser. Las escenas usan `world()` para proyectar puntos y elegir casillas o figuras con el mouse; `CombatView` anima un combate a partir de sus eventos.

@@ -5,6 +5,8 @@ import { allUnits, withUnits } from './board';
 import { buyUnit, buyXp, canBuyUnit, canBuyXp, canReroll, reroll, sellUnit } from './shop';
 import { withSide } from './game';
 import { countTraits } from './synergies';
+import { arenaFor, isPlaceable } from './arena';
+import type { ArenaDefinition } from './data/arenas';
 
 // IA rival (Fase 6). Juega con las mismas reglas y funciones que el jugador: tienda, banca,
 // Eternidad y Gloria. Es simple a propósito: junta copias para subir de rango, prefiere
@@ -41,11 +43,11 @@ function unitValue(unit: UnitInstance): number {
 /** La IA termina su planificación: cobra Gloria, sube de Eternidad, recluta, vende y ubica. */
 export function planRival(state: GameState, random: Random): GameState {
   if (state.winner) return state;
-  return withSide(state, 'rival', (s) => planTurn(s, random));
+  return withSide(state, 'rival', (s) => planTurn(s, random, 'rival'));
 }
 
 /** Planificación completa para `state.player` (sirve para cualquier jugador controlado por la IA). */
-export function planTurn(state: GameState, random: Random): GameState {
+export function planTurn(state: GameState, random: Random, side: 'player' | 'rival' = 'player'): GameState {
   let s = state;
   const p = () => s.player;
 
@@ -69,7 +71,7 @@ export function planTurn(state: GameState, random: Random): GameState {
     rerolls += 1;
   }
 
-  s = { ...s, player: arrange(p()) };
+  s = { ...s, player: arrange(p(), arenaFor(s), side) };
   return s;
 }
 
@@ -118,7 +120,8 @@ const COLUMN_ORDER = [3, 2, 4, 1, 5, 0, 6].filter((c) => c < BOARD_COLS);
  * y las ubica por alcance: cuerpo a cuerpo adelante (fila 0), alcance 2 en la fila 1 y
  * alcance 3 atrás (fila 3).
  */
-export function arrange(player: PlayerState): PlayerState {
+export function arrange(player: PlayerState, arena?: ArenaDefinition, side: 'player' | 'rival' = 'player'): PlayerState {
+  const ok = (row: number, col: number) => !arena || isPlaceable(arena, side, row, col);
   const units = allUnits(player).sort((a, b) => unitValue(b) - unitValue(a) || a.instanceId.localeCompare(b.instanceId));
   const chosen: UnitInstance[] = [];
   const seen = new Set<string>();
@@ -136,14 +139,19 @@ export function arrange(player: PlayerState): PlayerState {
     const range = getUnit(u.defId).baseStats.range;
     return range <= 1 ? 0 : range === 2 ? 1 : 3;
   };
-  const used = new Map<number, number>();
+  const taken = new Set<string>();
   const placed = chosen.map((u) => {
-    let row = rowFor(u);
-    // Si la fila está llena, va a la de atrás (o a la de adelante).
-    while ((used.get(row) ?? 0) >= BOARD_COLS) row = (row + 1) % 4;
-    const index = used.get(row) ?? 0;
-    used.set(row, index + 1);
-    return { ...u, position: { row, col: COLUMN_ORDER[index] } };
+    // Busca su fila preferida; si está llena o es agua u obstáculo, prueba las de atrás.
+    const preferred = rowFor(u);
+    for (let i = 0; i < 4; i++) {
+      const row = (preferred + i) % 4;
+      const col = COLUMN_ORDER.find((c) => !taken.has(`${row}:${c}`) && ok(row, c));
+      if (col !== undefined) {
+        taken.add(`${row}:${col}`);
+        return { ...u, position: { row, col } };
+      }
+    }
+    return { ...u, position: { row: preferred, col: COLUMN_ORDER[0] } };
   });
   const benchUnits = units.filter((u) => !chosen.includes(u));
   const bench = benchUnits.map((u, i) => ({ ...u, position: { bench: i } }));

@@ -132,6 +132,8 @@ export interface RoundSideReport {
 
 export interface RoundReport {
   round: number;
+  /** Arena donde se peleó (id). */
+  arena: string;
   vsBandits: boolean;
   /** Segundos que duró el combate (0 si hubo Retirada antes de empezar). */
   time: number;
@@ -150,6 +152,8 @@ export interface GameState {
   nextInstanceId: number;
   /** Ganador de la partida, o null mientras se juega. */
   winner: 'player' | 'rival' | null;
+  /** Orden de las 10 batallas (ids de arena) para las rondas contra el rival. */
+  arenaOrder: string[];
   /** Cómo terminó la ronda anterior (null en la primera). */
   lastRound: RoundReport | null;
 }

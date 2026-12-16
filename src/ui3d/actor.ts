@@ -159,6 +159,8 @@ export class Actor {
       root.position.x = this.target.x;
       root.position.z = this.target.z;
     }
+    // Sube y baja con el terreno (colinas)
+    root.position.y += (this.target.y - root.position.y) * Math.min(1, dt * 10);
     // Giro suave hacia donde mira
     let turn = this.facing - root.rotation.y;
     turn = Math.atan2(Math.sin(turn), Math.cos(turn));

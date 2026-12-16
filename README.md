@@ -14,6 +14,8 @@ Auto-battler en el navegador con personajes históricos.
    **Retirada** (mitad de daño) en la planificación o en los primeros 10 s del combate.
 4. Gana quien deja al otro en 0 de vida. El **Olvido** es rendirse.
 
+**Arenas.** Desde la ronda 4 cada combate es una batalla histórica (Cannas, Maratón, Gaugamela, Pidna, Teutoburgo, Sekigahara, Trafalgar, Austerlitz, Maipú, Stalingrado) con su terreno (agua, obstáculos, barro, bosque, colinas, ruinas) y una regla propia.
+
 **Simulador de combate.** El botón "Simulador" (arriba a la izquierda) abre un banco de pruebas:
 ubicás cualquier personaje o bandido, con el rango que quieras, en los dos lados de la arena, y
 mirás el combate o lo corrés 100 veces para ver porcentajes de victoria, duración y sobrevivientes.
@@ -56,7 +58,8 @@ src/
     data/          personajes, rasgos, habilidades, bandidos y números de las reglas
     board.ts       banca, tablero y fusión de rangos
     shop.ts        tienda, Lealtad y Eternidad
-    combat.ts      motor de combate (habilidades, pasivas y sinergias)
+    combat.ts      motor de combate (habilidades, pasivas, sinergias y terreno)
+    arena.ts       arena de cada ronda y ubicación según el terreno
     round.ts       rondas, hazañas, Gloria, Resiliencia, Retirada, Olvido e informes
     ai.ts          IA rival
     sandbox.ts     simulador de combate (armado libre y estadísticas)
@@ -65,6 +68,7 @@ src/
     models.ts      modelos low-poly de los personajes (uno por ficha de datos)
     actor.ts       animaciones: quieto, caminar, atacar, habilidad, golpe, esquiva, morir
     effects.ts     proyectiles, chispas, anillos, auras, escudos, polvo y portales
+    terrain.ts     terreno 3D de cada arena (agua, rocas, árboles, colinas, ruinas, barcos, clima)
     combatView.ts  convierte los eventos del motor de combate en animaciones
   ui/
     theme.ts       colores, paneles y botones de la interfaz 2D
