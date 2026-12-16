@@ -14,7 +14,7 @@ Auto-battler en el navegador con personajes históricos.
    **Retirada** (mitad de daño) en la planificación o en los primeros 10 s del combate.
 4. Gana quien deja al otro en 0 de vida. El **Olvido** es rendirse.
 
-**Arenas.** Desde la ronda 4 cada combate es una batalla histórica (Cannas, Maratón, Gaugamela, Pidna, Teutoburgo, Sekigahara, Trafalgar, Austerlitz, Maipú, Stalingrado) con su terreno (agua, obstáculos, barro, bosque, colinas, ruinas) y una regla propia.
+**Arenas.** Desde la ronda 4 cada combate es una batalla histórica (Cannas, Maratón, Gaugamela, Cinoscéfalos, Teutoburgo, Sekigahara, Trafalgar, Austerlitz, Maipú, Stalingrado) con su terreno (agua, obstáculos, barro, bosque, colinas, ruinas) y una regla propia.
 
 **Simulador de combate.** El botón "Simulador" (arriba a la izquierda) abre un banco de pruebas:
 ubicás cualquier personaje o bandido, con el rango que quieras, en los dos lados de la arena, y

@@ -262,7 +262,7 @@ Las arenas son **asimétricas**: cada mitad tiene el terreno de un bando de la b
 | Cannas | 216 a. C. | ★☆☆ | Envolvimiento: las dos columnas de cada costado hacen +15% de daño |
 | Maratón | 490 a. C. | ★★☆ | A la carrera: todos se mueven el doble de rápido |
 | Gaugamela (Alejandro Magno) | 331 a. C. | ★☆☆ | Llanura allanada: movimiento 50% más rápido |
-| Pidna (Macedonia contra Roma) | 168 a. C. | ★★☆ | Falange rota: en el barro se recibe +15% de daño |
+| Cinoscéfalos (Macedonia contra Roma) | 197 a. C. | ★★☆ | Falange desordenada: en el barro se recibe +15% de daño |
 | Teutoburgo (Roma pierde en Germania) | 9 d. C. | ★★★ | Emboscada: quien empieza en el bosque arranca con +30 de Determinación |
 | Sekigahara | 1600 | ★★☆ | Lluvia: las unidades a distancia atacan 15% más lento |
 | Trafalgar (barcos trabados) | 1805 | ★★★ | Abordaje: el cuerpo a cuerpo hace +15% de daño |
