@@ -1,4 +1,4 @@
-import { Geom, type GameObjects, type Scene } from 'phaser';
+import type { GameObjects, Scene } from 'phaser';
 import type { Era, Rank } from '../core/types';
 import { UNITS, getUnit, findUnitDef, RANK_MULTIPLIER } from '../core/data/units';
 import { BANDITS, findBandit } from '../core/data/bandits';
@@ -6,9 +6,9 @@ import { TRAITS, TECH_BY_ERA } from '../core/data/traits';
 import { rankLabel } from '../core/data/rules';
 
 // Colores, tipografía, arte y piezas de UI compartidas entre escenas.
-// El arte está en public/assets/art/ y se genera con scripts/art/generate.py (fantasía clásica:
-// marcos dorados, cuero, madera y pasto). Para cambiar un retrato por arte a mano, reemplazá el
-// PNG con el mismo nombre y tamaño.
+// El tablero y las figuras son 3D (src/ui3d); acá va la interfaz 2D de Phaser que se dibuja encima.
+// Las texturas están en public/assets/art/ y se generan con scripts/art/generate.py. Para cambiar
+// un retrato por arte a mano, reemplazá el PNG con el mismo nombre y tamaño.
 
 export const FONT = 'Georgia, serif';
 export const TEXT = '#e8dcc0';
@@ -92,17 +92,10 @@ export const PORTRAIT_IDS = [...UNITS.map((u) => u.id), ...BANDITS.map((b) => b.
 
 /** Carga todo el arte. Se llama una vez desde la primera escena. */
 export function preloadArt(scene: Scene): void {
-  for (const key of ['background', 'board-planning', 'board-arena', 'panel', 'button', 'button-hover', 'bench', 'card', 'pedestal']) {
+  for (const key of ['panel', 'button', 'button-hover', 'card']) {
     scene.load.image(key, `${ART}/${key}.png`);
   }
-  for (const id of PORTRAIT_IDS) {
-    scene.load.image(`portrait-${id}`, `${ART}/portraits/${id}.png`);
-    scene.load.image(`token-${id}`, `${ART}/tokens/${id}.png`);
-  }
-}
-
-export function addBackground(scene: Scene): void {
-  scene.add.image(0, 0, 'background').setOrigin(0, 0).setDepth(-100);
+  for (const id of PORTRAIT_IDS) scene.load.image(`portrait-${id}`, `${ART}/portraits/${id}.png`);
 }
 
 /** Panel de cuero con marco dorado, de cualquier tamaño (nine-slice). */
@@ -174,33 +167,6 @@ export function makeButton(
       label.setColor(value ? '#fff4c8' : '#f4e6c0');
     },
   };
-}
-
-export interface Figure {
-  container: GameObjects.Container;
-  ring: GameObjects.Arc;
-  token: GameObjects.Image;
-}
-
-/** Medida de la figura en la fila del frente; en las filas del fondo se achica. */
-export const FIGURE = { token: 58, lift: 36, pedestal: 80 } as const;
-
-/**
- * Figura de una unidad parada sobre el tablero: base dorada, medallón con el retrato, aro del
- * color del costo (rojo si es enemiga) y galones del rango. El origen del contenedor es el punto
- * donde apoya en la casilla; el área para tocarla cubre el medallón y la base.
- */
-export function makeFigure(scene: Scene, defId: string, rank: Rank, enemy = false): Figure {
-  const r = FIGURE.token / 2;
-  const pedestal = scene.add.image(0, 0, 'pedestal').setOrigin(0.5, 22 / 56);
-  pedestal.setDisplaySize(FIGURE.pedestal, (FIGURE.pedestal * 56) / 128);
-  const token = scene.add.image(0, -FIGURE.lift, `token-${defId}`).setDisplaySize(FIGURE.token, FIGURE.token);
-  const ring = scene.add.circle(0, -FIGURE.lift, r, 0x000000, 0).setStrokeStyle(4, enemy ? 0xb03a2e : tokenEdge(defId));
-  const parts: GameObjects.GameObject[] = [pedestal, token, ring];
-  if (findUnitDef(defId) || defId.includes('bandido')) parts.push(drawChevrons(scene, rank, -3, 0.75));
-  const container = scene.add.container(0, 0, parts);
-  container.setInteractive(new Geom.Rectangle(-r - 4, -FIGURE.lift - r - 4, 2 * r + 8, FIGURE.lift + r + 22), Geom.Rectangle.Contains);
-  return { container, ring, token };
 }
 
 /** Galones del rango: 1 para Milicia, 2 para Soldado, 3 para Élite (dorados). */

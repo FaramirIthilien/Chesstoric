@@ -11,11 +11,10 @@ python3 scripts/art/generate.py
 
 | Archivo | Qué es |
 |---|---|
-| `generate.py` | Fondo, tableros en perspectiva, banca, paneles, botones, cartas, base de las figuras |
-| `portraits.py` | Retratos de los 15 personajes, los 3 bandidos y el jinete (ficha de datos por personaje) |
+| `generate.py` | Fondo, textura del tablero 3D, madera, piedra, paneles, botones y cartas |
+| `portraits.py` | Retratos de los 15 personajes, los 3 bandidos y el jinete (para la tienda y la paleta del simulador) |
 | `textures.py` | Ruido, piedra, madera, pasto, cuero y marcos dorados |
 
-- Las esquinas de los tableros en perspectiva están en `src/ui/layout.json`. La UI y este
-  generador leen el mismo archivo: si las cambiás, volvé a generar el arte.
+- Los modelos 3D de los personajes no salen de acá: se arman con código en `src/ui3d/models.ts`.
 - Para usar arte hecho a mano, reemplazá el PNG con el mismo nombre y tamaño
-  (retratos 128 × 128 en `portraits/`, fichas redondas 128 × 128 con fondo transparente en `tokens/`).
+  (retratos 128 × 128 en `portraits/`; `board.png` es el tablero de 7 × 8 casillas de 96 px).

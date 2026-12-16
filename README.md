@@ -60,11 +60,16 @@ src/
     round.ts       rondas, hazañas, Gloria, Resiliencia, Retirada, Olvido e informes
     ai.ts          IA rival
     sandbox.ts     simulador de combate (armado libre y estadísticas)
+  ui3d/            mundo 3D con Three.js (detrás de la interfaz de Phaser)
+    world.ts       cámara, luces, tablero, banca, proyección y selección con el mouse
+    models.ts      modelos low-poly de los personajes (uno por ficha de datos)
+    actor.ts       animaciones: quieto, caminar, atacar, habilidad, golpe, esquiva, morir
+    effects.ts     proyectiles, chispas, anillos, auras, escudos, polvo y portales
+    combatView.ts  convierte los eventos del motor de combate en animaciones
   ui/
-    theme.ts       colores, arte, botones, paneles y figuras compartidas
-    layout.ts      tableros en perspectiva (esquinas en layout.json)
+    theme.ts       colores, paneles y botones de la interfaz 2D
     scenes/        PlanningScene, CombatScene y SimulatorScene (solo dibujan el estado de core/)
-public/assets/art/ arte generado (fondo, tableros, marcos, retratos)
+public/assets/art/ texturas, marcos y retratos generados
 scripts/art/       generador del arte (Python, ver su README)
 tests/             tests de Vitest
 e2e/               tests e2e de Playwright

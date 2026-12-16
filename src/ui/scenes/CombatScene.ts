@@ -1,7 +1,6 @@
 import { GameObjects, Scene } from 'phaser';
 import type { GameState } from '../../core/types';
 import {
-  ARENA_COLS,
   ARENA_ROWS,
   COMBAT_DT,
   MAX_COMBAT_TIME,
@@ -10,7 +9,6 @@ import {
   stepCombat,
   type Combat,
   type CombatEvent,
-  type Fighter,
   type Side,
 } from '../../core/combat';
 import { TRAITS } from '../../core/data/traits';
@@ -18,8 +16,9 @@ import { findUnitDef } from '../../core/data/units';
 import { RETREAT_WINDOW } from '../../core/data/rules';
 import { activeTier } from '../../core/synergies';
 import { canRetreat, finishRound, opponentOf, retreatRound } from '../../core/round';
-import { ARENA_VIEW } from '../layout';
-import { FIGURE, FONT, GOLD, GREEN, MUTED, RED, TEXT, addBackground, addPanel, makeButton, makeFigure, type ButtonHandle } from '../theme';
+import { world } from '../../ui3d/world';
+import { CombatView } from '../../ui3d/combatView';
+import { FONT, GOLD, GREEN, MUTED, RED, TEXT, addPanel, makeButton, type ButtonHandle } from '../theme';
 import type { PlanningScene } from './PlanningScene';
 import type { SimulatorScene } from './SimulatorScene';
 import type { CombatResult } from '../../core/combat';
@@ -28,19 +27,7 @@ import type { CombatResult } from '../../core/combat';
 // La escena no decide nada: pide pasos a stepCombat(), anima los eventos y, al terminar,
 // cierra la ronda con finishRound() (o retreatRound() si el jugador se retira).
 
-const VIEW = ARENA_VIEW;
 const SPEEDS = [1, 2, 4] as const;
-
-interface Token {
-  container: GameObjects.Container;
-  ring: GameObjects.Arc;
-  /** Color del aro (costo, o rojo si es enemiga). */
-  edge: number;
-  hp: GameObjects.Rectangle;
-  shield: GameObjects.Rectangle;
-  resolve: GameObjects.Rectangle;
-  gone: boolean;
-}
 
 interface Floater {
   text: GameObjects.Text;
@@ -55,7 +42,8 @@ export class CombatScene extends Scene {
   state: GameState | null = null;
   combat!: Combat;
   speed: number = 1;
-  private tokens = new Map<string, Token>();
+  private view!: CombatView;
+  private bars!: GameObjects.Graphics;
   private floaters: Floater[] = [];
   private accumulator = 0;
   private endTimer = -1;
@@ -73,7 +61,6 @@ export class CombatScene extends Scene {
   init(data: CombatSceneData): void {
     this.state = 'state' in data ? data.state : null;
     this.combat = data.combat;
-    this.tokens = new Map();
     this.floaters = [];
     this.accumulator = 0;
     this.endTimer = -1;
@@ -95,12 +82,14 @@ export class CombatScene extends Scene {
       })
       .setOrigin(0.5);
 
-    addBackground(this);
-    this.add.image(0, 0, 'board-arena').setOrigin(0, 0).setDepth(-50);
-    const far = VIEW.toScreen(0, 0);
-    const near = VIEW.toScreen(0, ARENA_ROWS);
-    this.add.text(far.x, far.y - 24, vsRival || sandbox ? 'Rival' : 'Bandidos', { fontFamily: FONT, fontSize: '15px', color: RED });
-    this.add.text(near.x, near.y + 26, sandbox ? 'Tu lado' : 'Tu ejército', { fontFamily: FONT, fontSize: '15px', color: GREEN });
+    const w = world();
+    this.view = new CombatView(w, this.combat);
+    this.view.start();
+    this.bars = this.add.graphics().setDepth(10);
+    const far = w.spotScreen({ row: 0, col: 0 });
+    const near = w.spotScreen({ row: ARENA_ROWS - 1, col: 0 });
+    this.add.text(far.x - 60, far.y - 34, vsRival || sandbox ? 'Rival' : 'Bandidos', { fontFamily: FONT, fontSize: '15px', color: RED });
+    this.add.text(near.x - 80, near.y + 30, sandbox ? 'Tu lado' : 'Tu ejército', { fontFamily: FONT, fontSize: '15px', color: GREEN });
 
     this.clock = this.add.text(1128, 96, '', { fontFamily: FONT, fontSize: '22px', color: TEXT }).setOrigin(0.5);
     this.speedButton = makeButton(this, 1128, 150, 220, `Velocidad ×${this.speed}`, () => this.cycleSpeed());
@@ -120,11 +109,10 @@ export class CombatScene extends Scene {
     };
 
     this.banner = this.add
-      .text(640, VIEW.toScreen(ARENA_COLS / 2, ARENA_ROWS / 2).y, '', { fontFamily: FONT, fontSize: '52px', color: GOLD, stroke: '#1d140c', strokeThickness: 7 })
+      .text(640, w.spotScreen({ row: ARENA_ROWS / 2, col: 3 }).y - 40, '', { fontFamily: FONT, fontSize: '52px', color: GOLD, stroke: '#1d140c', strokeThickness: 7 })
       .setOrigin(0.5)
       .setDepth(5000);
 
-    this.syncTokens();
     this.drawTraits();
   }
 
@@ -135,6 +123,7 @@ export class CombatScene extends Scene {
       while (this.accumulator >= COMBAT_DT && !this.combat.over) {
         this.accumulator -= COMBAT_DT;
         stepCombat(this.combat, Math.random);
+        this.view.onEvents(this.combat.events);
         this.handleEvents(this.combat.events);
       }
       this.drawTraits();
@@ -145,7 +134,9 @@ export class CombatScene extends Scene {
       this.endTimer -= delta;
       if (this.endTimer <= 0) this.finish();
     }
-    this.syncTokens(delta);
+    world().timeScale = this.speed;
+    this.view.update((Math.min(delta, 100) / 1000) * this.speed);
+    this.drawBars();
     this.updateFloaters(delta);
     const t = this.combat.time;
     this.clock.setText(`${t.toFixed(1)} s / ${MAX_COMBAT_TIME}`);
@@ -161,7 +152,7 @@ export class CombatScene extends Scene {
   /** Termina el combate al instante (sin animar). */
   skip(): void {
     while (!this.combat.over) stepCombat(this.combat, Math.random);
-    this.syncTokens();
+    this.view.update(0);
   }
 
   private onRetreat(): void {
@@ -180,6 +171,7 @@ export class CombatScene extends Scene {
 
   private backToSimulator(result: CombatResult): void {
     this.done = true;
+    world().effects.clear();
     const simulator = this.scene.get('SimulatorScene') as SimulatorScene;
     this.scene.wake('SimulatorScene');
     simulator.afterCombat(result);
@@ -188,6 +180,7 @@ export class CombatScene extends Scene {
 
   private back(next: GameState): void {
     this.done = true;
+    world().effects.clear();
     const planning = this.scene.get('PlanningScene') as PlanningScene;
     this.scene.wake('PlanningScene');
     planning.afterRound(next);
@@ -200,53 +193,24 @@ export class CombatScene extends Scene {
     this.banner.setColor(w === 'player' ? GOLD : RED);
   }
 
-  // ── Fichas ────────────────────────────────────────────────────────
+  // ── Barras de vida, escudo y Determinación sobre cada figura 3D ──────
 
-  private syncTokens(delta = 1000): void {
+  private drawBars(): void {
+    const g = this.bars.clear();
+    const w = world();
     const t = this.combat.time;
-    const ease = Math.min(1, delta / 120);
     for (const f of this.combat.fighters) {
-      let token = this.tokens.get(f.id);
-      if (!token) {
-        if (!f.alive) continue;
-        token = this.makeToken(f);
-        this.tokens.set(f.id, token);
-      }
-      if (token.gone) continue;
-      const target = figurePoint(f.cell.row, f.cell.col);
-      const c = token.container;
-      c.x += (target.x - c.x) * ease;
-      c.y += (target.y - c.y) * ease;
-      c.setScale(c.scale + (target.scale - c.scale) * ease);
-      c.setDepth(10 + c.y);
-      token.hp.width = 50 * Math.max(0, f.hp / f.maxHp);
+      const actor = w.actors.get(f.id);
+      if (!f.alive || !actor || actor.dead || isBanished(f, t)) continue;
+      const p = w.project(actor.topPoint());
+      const x = p.x - 22;
+      const y = p.y - 8;
+      g.fillStyle(0x120e0a, 0.85).fillRect(x - 1, y - 1, 46, 10);
+      g.fillStyle(f.side === 'player' ? 0x6fbf5a : 0xd0563f, 1).fillRect(x, y, 44 * Math.max(0, f.hp / f.maxHp), 5);
       const shield = f.shields.reduce((sum, s) => (s.until > t ? sum + s.amount : sum), 0);
-      token.shield.width = Math.min(50, (50 * shield) / f.maxHp);
-      token.resolve.width = f.stats.maxResolve > 0 ? 50 * Math.min(1, f.resolve / f.stats.maxResolve) : 0;
-      const converted = f.effects.some((e) => e.kind === 'convert' && e.until > t);
-      token.ring.setStrokeStyle(4, converted ? 0x7ab0e0 : token.edge);
-      c.setAlpha(isBanished(f, t) ? 0.2 : f.effects.some((e) => e.kind === 'silence' && e.until > t) ? 0.7 : 1);
-      if (!f.alive) {
-        token.gone = true;
-        this.tweens.add({ targets: c, alpha: 0, scale: c.scale * 0.6, duration: 300, onComplete: () => c.destroy() });
-      }
+      if (shield > 0) g.fillStyle(0xf0f0f0, 0.9).fillRect(x, y, Math.min(44, (44 * shield) / f.maxHp), 5);
+      if (f.stats.maxResolve > 0) g.fillStyle(0x6fa8e0, 1).fillRect(x, y + 6, 44 * Math.min(1, f.resolve / f.stats.maxResolve), 2);
     }
-  }
-
-  private makeToken(f: Fighter): Token {
-    const figure = makeFigure(this, f.defId, f.rank, f.side === 'enemy');
-    const p = figurePoint(f.cell.row, f.cell.col);
-    const top = -FIGURE.lift - FIGURE.token / 2 - 12;
-    const barBg = this.add.rectangle(-25, top, 50, 7, 0x1d1a16).setOrigin(0, 0.5).setStrokeStyle(1, 0x000000);
-    const hp = this.add.rectangle(-25, top, 50, 7, f.side === 'player' ? 0x6fbf5a : 0xd0563f).setOrigin(0, 0.5);
-    const shield = this.add.rectangle(-25, top, 0, 7, 0xe8e8e8, 0.85).setOrigin(0, 0.5);
-    const resolveBg = this.add.rectangle(-25, top + 6, 50, 4, 0x1d1a16).setOrigin(0, 0.5);
-    const resolve = this.add.rectangle(-25, top + 6, 0, 4, 0x6fa8e0).setOrigin(0, 0.5);
-    figure.container.add([barBg, hp, shield, resolveBg, resolve]);
-    figure.container.disableInteractive();
-    figure.container.setPosition(p.x, p.y).setScale(p.scale).setDepth(10 + p.y);
-    const edge = figure.ring.strokeColor;
-    return { container: figure.container, ring: figure.ring, edge, hp, shield, resolve, gone: false };
   }
 
   // ── Eventos ───────────────────────────────────────────────────────
@@ -290,9 +254,10 @@ export class CombatScene extends Scene {
   private float(fighterId: string, value: string, color: string, size: number, offset = -30): void {
     const f = this.combat.fighters.find((x) => x.id === fighterId);
     if (!f) return;
-    const p = figurePoint(f.cell.row, f.cell.col);
+    const actor = world().actors.get(fighterId);
+    const p = world().project(actor ? actor.topPoint() : world().cellWorld(f.cell.row, f.cell.col));
     const x = p.x;
-    const y = p.y - FIGURE.lift * p.scale;
+    const y = p.y + 20;
     const text = this.add
       .text(x + (Math.random() - 0.5) * 16, y + offset, value, { fontFamily: FONT, fontSize: `${size}px`, color, stroke: '#1d1a16', strokeThickness: 3 })
       .setOrigin(0.5)
@@ -324,12 +289,6 @@ export class CombatScene extends Scene {
       this.traitsText[side].setText(lines.join('\n')).setWordWrapWidth(250);
     }
   }
-}
-
-/** Dónde apoya una figura en la arena y a qué escala. */
-export function figurePoint(row: number, col: number): { x: number; y: number; scale: number } {
-  const c = VIEW.cellCenter(row, col);
-  return { x: c.x, y: c.y + 6, scale: VIEW.scaleAt(row) };
 }
 
 function abilityName(c: Combat, fighterId: string): string {

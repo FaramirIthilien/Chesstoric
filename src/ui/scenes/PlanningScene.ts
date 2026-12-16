@@ -3,7 +3,6 @@ import type { GameState, Position, RoundReport, RoundSideReport, UnitInstance } 
 import { getUnit } from '../../core/data/units';
 import { TRAITS, type TraitId } from '../../core/data/traits';
 import {
-  BENCH_SIZE,
   BOARD_COLS,
   BOARD_ROWS,
   REROLL_COST,
@@ -39,20 +38,17 @@ import {
   prepareCombat,
   retreatBeforeCombat,
 } from '../../core/round';
-import { PLANNING_VIEW } from '../layout';
+import { world, type BoardSpot } from '../../ui3d/world';
 import {
   COST_COLOR,
-  FIGURE,
   FONT,
   GOLD,
   GREEN,
   MUTED,
   RED,
   TEXT,
-  addBackground,
   addPanel,
   makeButton,
-  makeFigure,
   preloadArt,
   tokenColor,
   tokenEdge,
@@ -64,11 +60,10 @@ import {
 // Planificación: tablero de 4 × 7, banca de 9, tienda de 5, economía y botón de combate.
 // La escena nunca cambia el estado a mano: evento → función de core/ → nuevo estado → render().
 
-const CELL = 76;
-const VIEW = PLANNING_VIEW;
 const BOARD_Y = 96;
-const BENCH_X = (1280 - BENCH_SIZE * CELL) / 2;
-const BENCH_Y = BOARD_Y + BOARD_ROWS * CELL + 44;
+/** El tablero del jugador ocupa las filas 4 a 7 de la arena 3D (la 4 es su frente). */
+const PLAYER_ROW0 = BOARD_ROWS;
+const INFO_Y = 64;
 const CARD_W = 170;
 const CARD_H = 104;
 const CARD_GAP = 12;
@@ -95,7 +90,8 @@ export class PlanningScene extends Scene {
   private detail!: GameObjects.Text;
   private buttons!: Record<'fight' | 'reroll' | 'xp' | 'glory' | 'retreat' | 'oblivion', ButtonHandle>;
   private confirmOblivion = false;
-  private highlight!: GameObjects.Graphics;
+  /** Unidad que se está arrastrando (instanceId), o null. */
+  private dragging: string | null = null;
 
   constructor() {
     super('PlanningScene');
@@ -199,6 +195,7 @@ export class PlanningScene extends Scene {
 
   /** Abre el simulador de combate (no toca la partida). */
   private onSimulator(): void {
+    world().highlight(null);
     this.scene.sleep();
     this.scene.run('SimulatorScene');
   }
@@ -231,15 +228,10 @@ export class PlanningScene extends Scene {
 
   /** Lo que no cambia nunca: grilla, banca, zona de la tienda, botones y panel de detalle. */
   private drawStatic(): void {
-    addBackground(this);
-    this.add.image(0, 0, 'board-planning').setOrigin(0, 0).setDepth(-50);
-    this.add.image(BENCH_X - 8, BENCH_Y - 8, 'bench').setOrigin(0, 0).setDepth(-50);
     this.add.text(24, 18, 'Chesstoric', { fontFamily: FONT, fontSize: '32px', color: GOLD, stroke: '#1d140c', strokeThickness: 4 });
     makeButton(this, 268, 38, 140, 'Simulador', () => this.onSimulator(), { height: 32, fontSize: 15 });
-    this.highlight = this.add.graphics().setDepth(1);
-
-    const front = VIEW.toScreen(0, 0);
-    this.add.text(front.x, front.y - 26, 'Frente ↑', { fontFamily: FONT, fontSize: '14px', color: MUTED });
+    this.setupPointer();
+    this.events.on('wake', () => this.render(true));
 
     const shopW = SHOP_SIZE * CARD_W + (SHOP_SIZE - 1) * CARD_GAP;
     this.sellZone = this.add.rectangle(SHOP_X - 10, SHOP_Y - 10, shopW + 20, CARD_H + 20, 0x5a2a22, 0).setOrigin(0, 0);
@@ -272,7 +264,7 @@ export class PlanningScene extends Scene {
     });
 
     this.info = this.add
-      .text(640, BENCH_Y + CELL + 12, '', { fontFamily: FONT, fontSize: '16px', color: GOLD, stroke: '#1d140c', strokeThickness: 3 })
+      .text(640, INFO_Y, '', { fontFamily: FONT, fontSize: '16px', color: GOLD, stroke: '#1d140c', strokeThickness: 3 })
       .setOrigin(0.5, 0);
 
     this.message = this.add
@@ -286,7 +278,7 @@ export class PlanningScene extends Scene {
   }
 
   /** Redibuja todo lo que depende del estado. */
-  private render(): void {
+  private render(snap = false): void {
     for (const obj of this.layer) obj.destroy();
     this.layer = [];
     // Las fichas se recrean: lo que mostraba el mouse sobre una ficha vieja se limpia.
@@ -305,8 +297,8 @@ export class PlanningScene extends Scene {
     if (player.freeRerolls > 0) extras.push(`Refrescos gratis ${player.freeRerolls}`);
     this.text(24, 60, extras.join(' · '), 14, MUTED);
 
-    const corner = VIEW.toScreen(BOARD_COLS, 0);
-    this.text(corner.x, corner.y - 26, `Tablero ${player.board.length}/${player.eternity}`, 16, MUTED).setOrigin(1, 0);
+    const corner = world().spotScreen({ row: PLAYER_ROW0, col: BOARD_COLS - 1 });
+    this.text(corner.x + 44, corner.y, `Tablero\n${player.board.length}/${player.eternity}`, 15, MUTED).setOrigin(0, 0.5);
 
     // Botones
     const b = this.buttons;
@@ -326,7 +318,7 @@ export class PlanningScene extends Scene {
 
     this.drawSynergies();
     this.drawReport();
-    for (const unit of allUnits(player)) this.drawToken(unit);
+    this.sync3d(snap);
     player.shop.forEach((defId, slot) => this.drawCard(defId, slot));
   }
 
@@ -397,53 +389,70 @@ export class PlanningScene extends Scene {
     }
   }
 
-  private drawToken(unit: UnitInstance): void {
-    const def = getUnit(unit.defId);
-    const base = figureBase(unit.position);
-    const figure = makeFigure(this, unit.defId, unit.rank);
-    const token = figure.container.setPosition(base.x, base.y).setScale(base.scale).setDepth(10 + base.y);
-    this.input.setDraggable(token);
-    const title = `${def.name} · ${rankLabel(unit.rank)}`;
+  /** Pone las figuras del jugador en el tablero y la banca 3D. */
+  private sync3d(snap: boolean): void {
+    const w = world();
+    w.setBenchVisible(true);
+    w.setView('planning');
+    w.timeScale = 1;
+    w.showFigures(
+      allUnits(this.state.player).map((u) => ({
+        id: u.instanceId,
+        defId: u.defId,
+        rank: u.rank,
+        enemy: false,
+        spot: toSpot(u.position),
+      })),
+      snap,
+    );
+  }
 
-    token.on('pointerover', () => {
-      this.info.setText(title);
-      this.showDetail(unitDetail(unit.defId, unit.rank));
-    });
-    token.on('pointerout', () => {
-      this.info.setText('');
-      this.showDetail(null);
-    });
-    token.on('dragstart', () => {
-      token.setDepth(1000).setScale(1.05);
+  /** Arrastrar figuras 3D con el mouse: se eligen con un rayo y se sueltan sobre una casilla. */
+  private setupPointer(): void {
+    const unitById = (id: string) => allUnits(this.state.player).find((u) => u.instanceId === id) ?? null;
+    this.input.on('pointerdown', (pointer: { x: number; y: number }, over: unknown[]) => {
+      if (over.length > 0 || this.overlay.length > 0) return;
+      const id = world().pickActor(pointer.x, pointer.y);
+      const unit = id ? unitById(id) : null;
+      if (!unit) return;
+      this.dragging = unit.instanceId;
+      const title = `${getUnit(unit.defId).name} · ${rankLabel(unit.rank)}`;
       this.sellZone.setFillStyle(0x5a2a22, 0.85);
       this.sellHint.setText(`Soltá acá para vender a ${title} (+${sellValue(unit)} de Lealtad)`).setVisible(true);
     });
-    token.on('drag', (pointer: { x: number; y: number }, dragX: number, dragY: number) => {
-      token.setPosition(dragX, dragY);
-      this.drawHighlight(pointer.x, pointer.y);
+    this.input.on('pointermove', (pointer: { x: number; y: number }) => {
+      const w = world();
+      if (this.dragging) {
+        const actor = w.actors.get(this.dragging);
+        const ground = w.groundAt(pointer.x, pointer.y);
+        if (actor && ground) actor.place(ground.setY(0), true);
+        if (actor) actor.root.position.y = 0.35;
+        const pos = positionAt(pointer.x, pointer.y);
+        w.highlight(pos ? toSpot(pos) : null);
+        return;
+      }
+      if (this.overlay.length > 0) return;
+      const id = w.pickActor(pointer.x, pointer.y);
+      const unit = id ? unitById(id) : null;
+      if (unit) {
+        this.info.setText(`${getUnit(unit.defId).name} · ${rankLabel(unit.rank)}`);
+        this.showDetail(unitDetail(unit.defId, unit.rank));
+      } else if (this.info.text) {
+        this.info.setText('');
+        this.showDetail(null);
+      }
     });
-    token.on('dragend', (pointer: { x: number; y: number }) => {
+    this.input.on('pointerup', (pointer: { x: number; y: number }) => {
+      if (!this.dragging) return;
+      const unit = unitById(this.dragging);
+      this.dragging = null;
       this.sellZone.setFillStyle(0x5a2a22, 0);
       this.sellHint.setVisible(false);
-      this.highlight.clear();
-      this.onDrop(unit, pointer.x, pointer.y);
+      world().highlight(null);
+      const actor = unit ? world().actors.get(unit.instanceId) : null;
+      if (actor) actor.root.position.y = 0;
+      if (unit) this.onDrop(unit, pointer.x, pointer.y);
     });
-    this.track(token);
-  }
-
-  /** Resalta la casilla del tablero o de la banca bajo el puntero mientras se arrastra. */
-  private drawHighlight(x: number, y: number): void {
-    const g = this.highlight.clear();
-    const pos = positionAt(x, y);
-    if (!pos) return;
-    g.lineStyle(3, 0xffe28a, 0.9).fillStyle(0xffe28a, 0.18);
-    if ('bench' in pos) {
-      const c = cellCenter(pos);
-      g.fillRect(c.x - CELL / 2 + 4, c.y - CELL / 2 + 4, CELL - 8, CELL - 8).strokeRect(c.x - CELL / 2 + 4, c.y - CELL / 2 + 4, CELL - 8, CELL - 8);
-      return;
-    }
-    const pts = VIEW.cellCorners(pos.row, pos.col);
-    g.fillPoints(pts, true).strokePoints(pts, true);
   }
 
   private drawCard(defId: string | null, slot: number): void {
@@ -588,28 +597,21 @@ function traitDetail(id: TraitId, count: number): string {
   return lines.join('\n');
 }
 
+/** Lugar del jugador → lugar en la arena 3D. */
+function toSpot(pos: Position): BoardSpot {
+  return 'bench' in pos ? { bench: pos.bench } : { row: PLAYER_ROW0 + pos.row, col: pos.col };
+}
+
 function cellCenter(pos: Position): { x: number; y: number } {
-  if ('bench' in pos) return { x: BENCH_X + pos.bench * CELL + CELL / 2, y: BENCH_Y + CELL / 2 };
-  return VIEW.cellCenter(pos.row, pos.col);
+  return world().spotScreen(toSpot(pos));
 }
 
-/** Dónde apoya la figura y a qué escala: en el tablero, sobre la casilla; en la banca, al fondo del lugar. */
-function figureBase(pos: Position): { x: number; y: number; scale: number } {
-  if ('bench' in pos) {
-    const c = cellCenter(pos);
-    return { x: c.x, y: c.y + FIGURE.lift / 2 - 2, scale: 0.92 };
-  }
-  const c = VIEW.cellCenter(pos.row, pos.col);
-  return { x: c.x, y: c.y + 6, scale: VIEW.scaleAt(pos.row) };
-}
-
-/** Lugar del tablero o de la banca bajo un punto, o null si no hay ninguno. */
+/** Lugar del tablero o de la banca bajo un punto, o null si no hay ninguno (o es del rival). */
 export function positionAt(x: number, y: number): Position | null {
-  const cell = VIEW.cellAt(x, y);
-  if (cell) return cell;
-  const bench = Math.floor((x - BENCH_X) / CELL);
-  if (y >= BENCH_Y && y < BENCH_Y + CELL && x >= BENCH_X && bench >= 0 && bench < BENCH_SIZE) {
-    return { bench };
-  }
-  return null;
+  const w = world();
+  const cell = w.cellAt(x, y);
+  if (cell && cell.row >= PLAYER_ROW0) return { row: cell.row - PLAYER_ROW0, col: cell.col };
+  if (cell) return null;
+  const bench = w.benchAt(x, y);
+  return bench === null ? null : { bench };
 }

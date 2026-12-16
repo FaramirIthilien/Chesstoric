@@ -2,18 +2,25 @@ import { AUTO, Game, Scale } from 'phaser';
 import { PlanningScene } from './ui/scenes/PlanningScene';
 import { CombatScene } from './ui/scenes/CombatScene';
 import { SimulatorScene } from './ui/scenes/SimulatorScene';
+import { createWorld } from './ui3d/world';
 
-// Punto de entrada: solo configura Phaser y registra las escenas.
-// La lógica del juego va en src/core/ (sin Phaser).
+// Punto de entrada: configura Phaser (la interfaz, con fondo transparente) y crea el mundo 3D
+// (tablero y figuras con Three.js), que se dibuja justo detrás. La lógica va en src/core/.
 const game = new Game({
   type: AUTO,
   width: 1280,
   height: 720,
   parent: 'app',
-  backgroundColor: '#1d1a16',
+  transparent: true,
   scale: {
     mode: Scale.FIT,
     autoCenter: Scale.CENTER_BOTH,
+  },
+  callbacks: {
+    postBoot: (booted) => {
+      const world = createWorld(document.getElementById('app')!, booted.canvas);
+      booted.events.on('postrender', () => world.tick());
+    },
   },
   scene: [PlanningScene, CombatScene, SimulatorScene],
 });

@@ -931,19 +931,3 @@ def render_portrait(cid):
     prop_front(ctx, spec.get('prop'))
     rgba = finish(tx.rgba_from_surface(surf))
     return cv2.resize(rgba, (OUT_SIZE, OUT_SIZE), interpolation=cv2.INTER_AREA)
-
-
-def render_token(portrait):
-    """Recorte redondo del retrato para las figuras del tablero."""
-    size = portrait.shape[0]
-    mask = np.zeros((size * 4, size * 4), np.uint8)
-    cv2.circle(mask, (size * 2, size * 2), size * 2 - 4, 255, -1, cv2.LINE_AA)
-    mask = cv2.resize(mask, (size, size), interpolation=cv2.INTER_AREA)
-    # encuadre: un poco más cerca de la cara
-    zoom = cv2.resize(portrait, None, fx=1.18, fy=1.18, interpolation=cv2.INTER_CUBIC)
-    off_x = (zoom.shape[1] - size) // 2
-    off_y = int((HY / S) * zoom.shape[0] - size * 0.48)
-    off_y = max(0, min(off_y, zoom.shape[0] - size))
-    crop = zoom[off_y:off_y + size, off_x:off_x + size].copy()
-    crop[..., 3] = mask
-    return crop

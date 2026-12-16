@@ -15,8 +15,7 @@ import {
   unitAtArena,
   type Sandbox,
 } from '../../core/sandbox';
-import { ARENA_VIEW } from '../layout';
-import { figurePoint } from './CombatScene';
+import { world } from '../../ui3d/world';
 import type { PlanningScene } from './PlanningScene';
 import {
   COST_COLOR,
@@ -26,11 +25,9 @@ import {
   MUTED,
   RED,
   TEXT,
-  addBackground,
   addPanel,
   displayName,
   makeButton,
-  makeFigure,
   unitDetail,
   type ButtonHandle,
 } from '../theme';
@@ -39,7 +36,6 @@ import {
 // mirás pelear (usa la misma CombatScene que la partida) o corrés 100 combates para ver
 // porcentajes. No toca la partida en curso.
 
-const VIEW = ARENA_VIEW;
 const BATCH_RUNS = 100;
 const PALETTE_X = 12;
 const PALETTE_Y = 92;
@@ -66,7 +62,7 @@ export class SimulatorScene extends Scene {
 
   /** Puntos de pantalla para los tests e2e: casilla de la arena, entrada de la paleta y rango. */
   arenaPoint(row: number, col: number): { x: number; y: number } {
-    return VIEW.cellCenter(row, col);
+    return world().spotScreen({ row, col });
   }
 
   palettePoint(index: number): { x: number; y: number } {
@@ -79,8 +75,7 @@ export class SimulatorScene extends Scene {
 
   create(): void {
     this.layer = [];
-    addBackground(this);
-    this.add.image(0, 0, 'board-arena').setOrigin(0, 0).setDepth(-50);
+    this.events.on('wake', () => this.render(true));
     this.add.text(24, 18, 'Chesstoric', { fontFamily: FONT, fontSize: '32px', color: GOLD, stroke: '#1d140c', strokeThickness: 4 });
     this.add.text(640, 30, 'Simulador de combate', { fontFamily: FONT, fontSize: '20px', color: GOLD }).setOrigin(0.5);
     this.add
@@ -91,24 +86,20 @@ export class SimulatorScene extends Scene {
       })
       .setOrigin(0.5);
 
-    // Arena: tocar una casilla pone o saca una unidad; al pasar el mouse se resalta.
-    const hover = this.add.graphics().setDepth(1);
+    // Arena 3D: tocar una casilla pone o saca una unidad; al pasar el mouse se resalta.
     this.input.on('pointermove', (pointer: { x: number; y: number }) => {
-      hover.clear();
-      const cell = VIEW.cellAt(pointer.x, pointer.y);
-      if (!cell) return;
-      const pts = VIEW.cellCorners(cell.row, cell.col);
-      hover.lineStyle(3, 0xffe28a, 0.9).fillStyle(0xffe28a, 0.15).fillPoints(pts, true).strokePoints(pts, true);
+      const cell = world().cellAt(pointer.x, pointer.y);
+      world().highlight(cell, cell && cell.row < 4 ? 0xff9a7a : 0xffe28a);
     });
     this.input.on('pointerdown', (pointer: { x: number; y: number }, over: unknown[]) => {
       if (over.length > 0) return; // tocó un botón o la paleta
-      const cell = VIEW.cellAt(pointer.x, pointer.y);
+      const cell = world().cellAt(pointer.x, pointer.y);
       if (cell) this.onCell(cell.row, cell.col);
     });
-    const far = VIEW.toScreen(0, 0);
-    const near = VIEW.toScreen(0, VIEW.rows);
-    this.add.text(far.x, far.y - 24, 'Rival', { fontFamily: FONT, fontSize: '15px', color: RED });
-    this.add.text(near.x, near.y + 26, 'Tu lado', { fontFamily: FONT, fontSize: '15px', color: GREEN });
+    const far = world().spotScreen({ row: 0, col: 0 });
+    const near = world().spotScreen({ row: 7, col: 0 });
+    this.add.text(far.x - 60, far.y - 34, 'Rival', { fontFamily: FONT, fontSize: '15px', color: RED });
+    this.add.text(near.x - 80, near.y + 30, 'Tu lado', { fontFamily: FONT, fontSize: '15px', color: GREEN });
 
     // Paleta: 15 personajes y 3 bandidos, con su retrato.
     PALETTE_IDS.forEach((id, i) => {
@@ -161,7 +152,7 @@ export class SimulatorScene extends Scene {
       lineSpacing: 3,
     });
 
-    this.render();
+    this.render(true);
   }
 
   /** Vuelve de CombatScene con el resultado del combate mirado. */
@@ -198,6 +189,7 @@ export class SimulatorScene extends Scene {
       this.render();
       return;
     }
+    world().highlight(null);
     this.scene.sleep();
     this.scene.run('CombatScene', { sandbox: true, combat: sandboxCombat(this.sandbox) });
   }
@@ -235,24 +227,31 @@ export class SimulatorScene extends Scene {
   }
 
   private onBack(): void {
+    world().highlight(null);
     this.scene.stop();
     this.scene.wake('PlanningScene');
   }
 
-  private render(): void {
+  private render(snap = false): void {
     for (const obj of this.layer) obj.destroy();
     this.layer = [];
 
-    for (const side of ['player', 'enemy'] as const) {
-      for (const unit of this.sandbox[side]) {
-        if (!('row' in unit.position)) continue;
-        const cell = toArena(side, unit.position);
-        const p = figurePoint(cell.row, cell.col);
-        const figure = makeFigure(this, unit.defId, unit.rank, side === 'enemy');
-        figure.container.disableInteractive();
-        this.layer.push(figure.container.setPosition(p.x, p.y).setScale(p.scale).setDepth(10 + p.y));
-      }
-    }
+    const w = world();
+    w.setBenchVisible(false);
+    w.setView('arena');
+    w.timeScale = 1;
+    const figures = (['player', 'enemy'] as const).flatMap((side) =>
+      this.sandbox[side]
+        .filter((u) => 'row' in u.position)
+        .map((u) => ({
+          id: `${side}:${u.instanceId}`,
+          defId: u.defId,
+          rank: u.rank,
+          enemy: side === 'enemy',
+          spot: toArena(side, u.position as { row: number; col: number }),
+        })),
+    );
+    w.showFigures(figures, snap);
 
     // Paleta: marca el elegido.
     const i = PALETTE_IDS.indexOf(this.selected);

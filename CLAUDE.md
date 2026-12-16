@@ -4,7 +4,7 @@ Chesstoric: auto-battler en el navegador con personajes históricos.
 
 ## Stack
 
-- TypeScript 5.8 (`strict`), Vite 7, Phaser 3.
+- TypeScript 5.8 (`strict`), Vite 7, Phaser 3 (interfaz) y Three.js (mundo 3D).
 - Vitest 5 para tests unitarios (`tests/`), Playwright para tests e2e (`e2e/`).
 - Node.js 22.12+ (ver `.nvmrc`).
 
@@ -26,8 +26,9 @@ Antes de dar un cambio por terminado: `npm run build`, `npm run test:run` y `npm
 - `src/core/data/`: datos estáticos (personajes, rasgos, habilidades, bandidos, reglas) con helpers de búsqueda.
 - `src/core/combat.ts` (motor de combate), `round.ts` (rondas y economía) y `ai.ts` (IA rival): el azar siempre entra como parámetro `Random`.
 - `src/core/sandbox.ts`: simulador de combate (armado libre de los dos lados y estadísticas con `runBatch`).
-- `src/ui/scenes/`: escenas de Phaser (`PlanningScene`, `CombatScene`, `SimulatorScene`). Solo dibujan el estado de `core/` y llaman a sus funciones. Piezas compartidas en `src/ui/theme.ts`; tableros en perspectiva en `src/ui/layout.ts` (esquinas en `layout.json`).
-- Arte: `public/assets/art/`, generado con `python3 scripts/art/generate.py` (ver `scripts/art/README.md`). Si cambiás `layout.json`, regenerá el arte.
+- `src/ui/scenes/`: escenas de Phaser (`PlanningScene`, `CombatScene`, `SimulatorScene`). Solo dibujan el estado de `core/` y llaman a sus funciones. Piezas compartidas en `src/ui/theme.ts`.
+- `src/ui3d/`: tablero, banca y personajes en 3D (Three.js), dibujados detrás del canvas de Phaser. Las escenas usan `world()` para proyectar puntos y elegir casillas o figuras con el mouse; `CombatView` anima un combate a partir de sus eventos.
+- Texturas, marcos y retratos: `public/assets/art/`, generados con `python3 scripts/art/generate.py` (ver `scripts/art/README.md`).
 - `src/main.ts`: solo configura Phaser y registra escenas.
 - `tests/units.test.ts` congela el balance del elenco de `docs/DISENO.md`. Si cambiás un personaje a propósito, actualizá el test.
 

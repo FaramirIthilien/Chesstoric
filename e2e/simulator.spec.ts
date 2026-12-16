@@ -11,6 +11,7 @@ type Point = { x: number; y: number };
 type Sim = {
   sandbox: { player: { defId: string; rank: number }[]; enemy: { defId: string }[] };
   speed?: number;
+  skip?(): void;
   arenaPoint(row: number, col: number): Point;
   palettePoint(i: number): Point;
   rankPoint(r: number): Point;
@@ -18,7 +19,7 @@ type Sim = {
 type WithGame = { chesstoric: { scene: { getScene(key: string): Sim; isActive(key: string): boolean } } };
 
 async function click(page: Page, point: { x: number; y: number }) {
-  const box = (await page.locator('#app canvas').boundingBox())!;
+  const box = (await page.locator('#app canvas:not(#world3d)').boundingBox())!;
   await page.mouse.click(box.x + (point.x * box.width) / 1280, box.y + (point.y * box.height) / 720);
 }
 
@@ -40,7 +41,7 @@ test('armar dos ejércitos, simular 100 veces, mirar el combate y volver', async
   const errors: string[] = [];
   page.on('pageerror', (err) => errors.push(err.message));
   await page.goto('/');
-  await expect(page.locator('#app canvas')).toBeVisible();
+  await expect(page.locator('#app canvas:not(#world3d)')).toBeVisible();
   await expect.poll(() => active(page, 'PlanningScene')).toBe(true);
 
   await click(page, SIM_BUTTON);
@@ -61,7 +62,7 @@ test('armar dos ejércitos, simular 100 veces, mirar el combate y volver', async
   await click(page, WATCH);
   await expect.poll(() => active(page, 'CombatScene')).toBe(true);
   await page.evaluate(() => {
-    (window as unknown as WithGame).chesstoric.scene.getScene('CombatScene').speed = 8;
+    (window as unknown as WithGame).chesstoric.scene.getScene('CombatScene').skip!();
   });
   await expect.poll(() => active(page, 'SimulatorScene'), { timeout: 20_000 }).toBe(true);
   expect(await active(page, 'CombatScene')).toBe(false);
