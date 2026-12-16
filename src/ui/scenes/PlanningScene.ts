@@ -39,20 +39,21 @@ import {
   prepareCombat,
   retreatBeforeCombat,
 } from '../../core/round';
+import { PLANNING_VIEW } from '../layout';
 import {
-  ERA_COLOR,
   COST_COLOR,
+  FIGURE,
   FONT,
   GOLD,
   GREEN,
   MUTED,
-  PANEL,
-  PANEL_EDGE,
   RED,
   TEXT,
-  drawChevrons,
-  initials,
+  addBackground,
+  addPanel,
   makeButton,
+  makeFigure,
+  preloadArt,
   tokenColor,
   tokenEdge,
   traitName,
@@ -64,9 +65,7 @@ import {
 // La escena nunca cambia el estado a mano: evento → función de core/ → nuevo estado → render().
 
 const CELL = 76;
-const TOKEN_RADIUS = 30;
-
-const BOARD_X = (1280 - BOARD_COLS * CELL) / 2;
+const VIEW = PLANNING_VIEW;
 const BOARD_Y = 96;
 const BENCH_X = (1280 - BENCH_SIZE * CELL) / 2;
 const BENCH_Y = BOARD_Y + BOARD_ROWS * CELL + 44;
@@ -79,9 +78,9 @@ const SHOP_Y = 596;
 const RIGHT_X = 1128;
 const BUTTON_W = 236;
 const DETAIL_X = 16;
-const DETAIL_Y = 330;
+const DETAIL_Y = 310;
 const DETAIL_W = 270;
-const DETAIL_H = 252;
+const DETAIL_H = 276;
 const DEFAULT_DETAIL = 'Pasá el mouse por un personaje o una sinergia para ver sus datos.';
 
 export class PlanningScene extends Scene {
@@ -96,9 +95,19 @@ export class PlanningScene extends Scene {
   private detail!: GameObjects.Text;
   private buttons!: Record<'fight' | 'reroll' | 'xp' | 'glory' | 'retreat' | 'oblivion', ButtonHandle>;
   private confirmOblivion = false;
+  private highlight!: GameObjects.Graphics;
 
   constructor() {
     super('PlanningScene');
+  }
+
+  preload(): void {
+    preloadArt(this);
+  }
+
+  /** Punto de pantalla de un lugar del tablero o la banca (lo usan los tests e2e para apuntar). */
+  screenPoint(pos: Position): { x: number; y: number } {
+    return cellCenter(pos);
   }
 
   create(): void {
@@ -222,22 +231,15 @@ export class PlanningScene extends Scene {
 
   /** Lo que no cambia nunca: grilla, banca, zona de la tienda, botones y panel de detalle. */
   private drawStatic(): void {
-    this.add.text(24, 20, 'Chesstoric', { fontFamily: FONT, fontSize: '30px', color: TEXT });
-    makeButton(this, 262, 38, 140, 'Simulador', () => this.onSimulator(), { height: 30, fontSize: 15 });
+    addBackground(this);
+    this.add.image(0, 0, 'board-planning').setOrigin(0, 0).setDepth(-50);
+    this.add.image(BENCH_X - 8, BENCH_Y - 8, 'bench').setOrigin(0, 0).setDepth(-50);
+    this.add.text(24, 18, 'Chesstoric', { fontFamily: FONT, fontSize: '32px', color: GOLD, stroke: '#1d140c', strokeThickness: 4 });
+    makeButton(this, 268, 38, 140, 'Simulador', () => this.onSimulator(), { height: 32, fontSize: 15 });
+    this.highlight = this.add.graphics().setDepth(1);
 
-    for (let row = 0; row < BOARD_ROWS; row++) {
-      for (let col = 0; col < BOARD_COLS; col++) {
-        const { x, y } = cellCenter({ row, col });
-        const shade = (row + col) % 2 === 0 ? 0x2c2620 : 0x26211c;
-        this.add.rectangle(x, y, CELL - 4, CELL - 4, shade).setStrokeStyle(1, 0x3d352c);
-      }
-    }
-    this.add.text(BOARD_X, BOARD_Y - 26, 'Frente ↑', { fontFamily: FONT, fontSize: '14px', color: MUTED });
-    this.add.text(BENCH_X, BENCH_Y - 26, 'Banca', { fontFamily: FONT, fontSize: '16px', color: MUTED });
-    for (let i = 0; i < BENCH_SIZE; i++) {
-      const { x, y } = cellCenter({ bench: i });
-      this.add.rectangle(x, y, CELL - 4, CELL - 4, 0x1f1b17).setStrokeStyle(1, 0x3d352c);
-    }
+    const front = VIEW.toScreen(0, 0);
+    this.add.text(front.x, front.y - 26, 'Frente ↑', { fontFamily: FONT, fontSize: '14px', color: MUTED });
 
     const shopW = SHOP_SIZE * CARD_W + (SHOP_SIZE - 1) * CARD_GAP;
     this.sellZone = this.add.rectangle(SHOP_X - 10, SHOP_Y - 10, shopW + 20, CARD_H + 20, 0x5a2a22, 0).setOrigin(0, 0);
@@ -260,21 +262,22 @@ export class PlanningScene extends Scene {
       }),
     };
 
-    this.add.rectangle(DETAIL_X, DETAIL_Y, DETAIL_W, DETAIL_H, PANEL).setOrigin(0, 0).setStrokeStyle(1, PANEL_EDGE);
-    this.detail = this.add.text(DETAIL_X + 10, DETAIL_Y + 8, DEFAULT_DETAIL, {
+    addPanel(this, DETAIL_X, DETAIL_Y, DETAIL_W, DETAIL_H);
+    this.detail = this.add.text(DETAIL_X + 22, DETAIL_Y + 20, DEFAULT_DETAIL, {
       fontFamily: FONT,
       fontSize: '12px',
       color: TEXT,
-      wordWrap: { width: DETAIL_W - 20 },
-      lineSpacing: 2,
+      wordWrap: { width: DETAIL_W - 44 },
+      lineSpacing: 1,
     });
 
     this.info = this.add
-      .text(640, BENCH_Y + CELL + 14, '', { fontFamily: FONT, fontSize: '16px', color: TEXT })
+      .text(640, BENCH_Y + CELL + 12, '', { fontFamily: FONT, fontSize: '16px', color: GOLD, stroke: '#1d140c', strokeThickness: 3 })
       .setOrigin(0.5, 0);
 
     this.message = this.add
-      .text(640, SHOP_Y - 26, '', { fontFamily: FONT, fontSize: '17px', color: RED, align: 'center', wordWrap: { width: 900 } })
+      .text(640, SHOP_Y - 24, '', { fontFamily: FONT, fontSize: '17px', color: RED, align: 'center', wordWrap: { width: 900 }, stroke: '#1d140c', strokeThickness: 3 })
+      .setDepth(30)
       .setOrigin(0.5);
   }
 
@@ -302,7 +305,8 @@ export class PlanningScene extends Scene {
     if (player.freeRerolls > 0) extras.push(`Refrescos gratis ${player.freeRerolls}`);
     this.text(24, 60, extras.join(' · '), 14, MUTED);
 
-    this.text(BOARD_X + BOARD_COLS * CELL, BOARD_Y - 26, `Tablero ${player.board.length}/${player.eternity}`, 16, MUTED).setOrigin(1, 0);
+    const corner = VIEW.toScreen(BOARD_COLS, 0);
+    this.text(corner.x, corner.y - 26, `Tablero ${player.board.length}/${player.eternity}`, 16, MUTED).setOrigin(1, 0);
 
     // Botones
     const b = this.buttons;
@@ -354,11 +358,11 @@ export class PlanningScene extends Scene {
   private drawReport(): void {
     const report = battleReport(this.state);
     if (!report) return;
-    const x0 = 1010;
-    const y0 = 428;
-    this.track(this.add.rectangle(x0 - 10, y0 - 8, 270, 150, PANEL).setOrigin(0, 0).setStrokeStyle(1, PANEL_EDGE));
+    const x0 = 1004;
+    const y0 = 430;
+    this.track(addPanel(this, x0 - 14, y0 - 12, 276, 158));
     const title = report.level >= 2 ? 'Inteligencia (Genio militar)' : 'Informe de batalla (Genio militar)';
-    this.text(x0, y0, title, 13, GOLD);
+    this.text(x0 + 6, y0 + 4, title, 13, GOLD);
     if (report.blocked) {
       this.text(x0, y0 + 24, 'Contraespionaje: el rival\noculta su formación.', 13, MUTED);
       return;
@@ -395,12 +399,10 @@ export class PlanningScene extends Scene {
 
   private drawToken(unit: UnitInstance): void {
     const def = getUnit(unit.defId);
-    const { x, y } = cellCenter(unit.position);
-    const circle = this.add.circle(0, 0, TOKEN_RADIUS, ERA_COLOR[def.era]).setStrokeStyle(3, COST_COLOR[def.cost]);
-    const label = this.add.text(0, -6, initials(def.name), { fontFamily: FONT, fontSize: '20px', color: '#ffffff' }).setOrigin(0.5);
-    const chevrons = drawChevrons(this, unit.rank);
-    const token = this.add.container(x, y, [circle, label, chevrons]).setSize(CELL - 8, CELL - 8);
-    token.setInteractive({ draggable: true, useHandCursor: true });
+    const base = figureBase(unit.position);
+    const figure = makeFigure(this, unit.defId, unit.rank);
+    const token = figure.container.setPosition(base.x, base.y).setScale(base.scale).setDepth(10 + base.y);
+    this.input.setDraggable(token);
     const title = `${def.name} · ${rankLabel(unit.rank)}`;
 
     token.on('pointerover', () => {
@@ -412,50 +414,71 @@ export class PlanningScene extends Scene {
       this.showDetail(null);
     });
     token.on('dragstart', () => {
-      token.setDepth(10);
+      token.setDepth(1000).setScale(1.05);
       this.sellZone.setFillStyle(0x5a2a22, 0.85);
       this.sellHint.setText(`Soltá acá para vender a ${title} (+${sellValue(unit)} de Lealtad)`).setVisible(true);
     });
-    token.on('drag', (_pointer: unknown, dragX: number, dragY: number) => token.setPosition(dragX, dragY));
-    token.on('dragend', () => {
+    token.on('drag', (pointer: { x: number; y: number }, dragX: number, dragY: number) => {
+      token.setPosition(dragX, dragY);
+      this.drawHighlight(pointer.x, pointer.y);
+    });
+    token.on('dragend', (pointer: { x: number; y: number }) => {
       this.sellZone.setFillStyle(0x5a2a22, 0);
       this.sellHint.setVisible(false);
-      this.onDrop(unit, token.x, token.y);
+      this.highlight.clear();
+      this.onDrop(unit, pointer.x, pointer.y);
     });
     this.track(token);
+  }
+
+  /** Resalta la casilla del tablero o de la banca bajo el puntero mientras se arrastra. */
+  private drawHighlight(x: number, y: number): void {
+    const g = this.highlight.clear();
+    const pos = positionAt(x, y);
+    if (!pos) return;
+    g.lineStyle(3, 0xffe28a, 0.9).fillStyle(0xffe28a, 0.18);
+    if ('bench' in pos) {
+      const c = cellCenter(pos);
+      g.fillRect(c.x - CELL / 2 + 4, c.y - CELL / 2 + 4, CELL - 8, CELL - 8).strokeRect(c.x - CELL / 2 + 4, c.y - CELL / 2 + 4, CELL - 8, CELL - 8);
+      return;
+    }
+    const pts = VIEW.cellCorners(pos.row, pos.col);
+    g.fillPoints(pts, true).strokePoints(pts, true);
   }
 
   private drawCard(defId: string | null, slot: number): void {
     const x = SHOP_X + slot * (CARD_W + CARD_GAP);
     if (!defId) {
-      this.track(this.add.rectangle(x, SHOP_Y, CARD_W, CARD_H, 0x1a1714).setOrigin(0, 0).setStrokeStyle(1, 0x3d352c));
+      this.track(this.add.nineslice(x, SHOP_Y, 'card', undefined, CARD_W, CARD_H, 10, 10, 10, 10).setOrigin(0, 0).setAlpha(0.35));
       return;
     }
     const def = getUnit(defId);
     const owned = allUnits(this.state.player).filter((u) => u.defId === defId && u.rank === 1).length;
     const bg = this.add
-      .rectangle(x, SHOP_Y, CARD_W, CARD_H, 0x2c2620)
+      .nineslice(x, SHOP_Y, 'card', undefined, CARD_W, CARD_H, 10, 10, 10, 10)
       .setOrigin(0, 0)
-      .setStrokeStyle(3, COST_COLOR[def.cost])
       .setInteractive({ useHandCursor: true });
     bg.on('pointerover', () => {
-      bg.setFillStyle(0x3a3128);
+      bg.setTint(0xffe9b0);
       this.showDetail(unitDetail(defId, null));
     });
     bg.on('pointerout', () => {
-      bg.setFillStyle(0x2c2620);
+      bg.clearTint();
       this.showDetail(null);
     });
     bg.on('pointerdown', () => this.onBuy(slot));
-    const roles = def.roles.map(traitName).join(' · ');
-    const origin = def.origin === 'mitico' ? 'Mítico' : traitName(def.origin);
     this.track(bg);
-    this.track(this.add.circle(x + 18, SHOP_Y + 20, 8, ERA_COLOR[def.era]));
-    this.text(x + 32, SHOP_Y + 9, def.name, 16, TEXT).setWordWrapWidth(CARD_W - 40);
-    this.text(x + 10, SHOP_Y + 50, `${traitName(def.era)} · ${origin}\n${roles}`, 12, MUTED);
-    this.text(x + CARD_W - 10, SHOP_Y + CARD_H - 8, `${def.cost} de Lealtad`, 13, TEXT).setOrigin(1, 1);
-    if (owned >= 2) this.text(x + 10, SHOP_Y + CARD_H - 8, '¡Fusión!', 13, GREEN).setOrigin(0, 1);
-    else if (owned === 1) this.text(x + 10, SHOP_Y + CARD_H - 8, '1 en tu equipo', 12, GREEN).setOrigin(0, 1);
+    // retrato con marco del color del costo
+    this.track(this.add.rectangle(x + 8, SHOP_Y + 9, 60, 60).setOrigin(0, 0).setStrokeStyle(3, COST_COLOR[def.cost]));
+    this.track(this.add.image(x + 38, SHOP_Y + 39, `portrait-${defId}`).setDisplaySize(56, 56));
+    const origin = def.origin === 'mitico' ? 'Mítico' : traitName(def.origin);
+    this.text(x + 74, SHOP_Y + 8, def.name, 13, TEXT).setWordWrapWidth(CARD_W - 80);
+    this.text(x + 74, SHOP_Y + 42, [traitName(def.era), origin, ...def.roles.map(traitName)].join('\n'), 10, MUTED).setLineSpacing(-1);
+    // gema del costo
+    this.track(this.add.circle(x + CARD_W - 16, SHOP_Y + CARD_H - 16, 11, COST_COLOR[def.cost]).setStrokeStyle(2, 0xe8c46a));
+    this.text(x + CARD_W - 16, SHOP_Y + CARD_H - 16, `${def.cost}`, 14, '#ffffff').setOrigin(0.5);
+    if (owned >= 2) this.text(x + 10, SHOP_Y + CARD_H - 10, '¡Fusión!', 12, GREEN).setOrigin(0, 1);
+    else if (owned === 1) this.text(x + 10, SHOP_Y + CARD_H - 10, '1 tuyo', 11, GREEN).setOrigin(0, 1);
   }
 
   private track<T extends GameObjects.GameObject>(obj: T): T {
@@ -473,8 +496,8 @@ export class PlanningScene extends Scene {
   /** Fondo oscuro que bloquea los clics y un panel centrado. */
   private openOverlay(width: number, height: number): { x: number; y: number } {
     this.closeOverlay();
-    const shade = this.add.rectangle(0, 0, 1280, 720, 0x000000, 0.6).setOrigin(0, 0).setDepth(50).setInteractive();
-    const panel = this.add.rectangle(640, 360, width, height, PANEL).setStrokeStyle(2, 0xc8963e).setDepth(51);
+    const shade = this.add.rectangle(0, 0, 1280, 720, 0x000000, 0.6).setOrigin(0, 0).setDepth(6000).setInteractive();
+    const panel = addPanel(this, 640 - width / 2, 360 - height / 2, width, height).setDepth(6001);
     this.overlay.push(shade, panel);
     return { x: 640 - width / 2, y: 360 - height / 2 };
   }
@@ -482,15 +505,15 @@ export class PlanningScene extends Scene {
   private overlayText(x: number, y: number, value: string, size: number, color: string, width = 520): GameObjects.Text {
     const t = this.add
       .text(x, y, value, { fontFamily: FONT, fontSize: `${size}px`, color, wordWrap: { width }, lineSpacing: 4 })
-      .setDepth(52);
+      .setDepth(6002);
     this.overlay.push(t);
     return t;
   }
 
   private overlayButton(x: number, y: number, label: string, onClick: () => void): void {
     const btn = makeButton(this, x, y, 220, label, onClick);
-    btn.bg.setDepth(52);
-    btn.label.setDepth(53);
+    btn.bg.setDepth(6002);
+    btn.label.setDepth(6003);
     this.overlay.push(btn.bg, btn.label);
   }
 
@@ -567,16 +590,23 @@ function traitDetail(id: TraitId, count: number): string {
 
 function cellCenter(pos: Position): { x: number; y: number } {
   if ('bench' in pos) return { x: BENCH_X + pos.bench * CELL + CELL / 2, y: BENCH_Y + CELL / 2 };
-  return { x: BOARD_X + pos.col * CELL + CELL / 2, y: BOARD_Y + pos.row * CELL + CELL / 2 };
+  return VIEW.cellCenter(pos.row, pos.col);
+}
+
+/** Dónde apoya la figura y a qué escala: en el tablero, sobre la casilla; en la banca, al fondo del lugar. */
+function figureBase(pos: Position): { x: number; y: number; scale: number } {
+  if ('bench' in pos) {
+    const c = cellCenter(pos);
+    return { x: c.x, y: c.y + FIGURE.lift / 2 - 2, scale: 0.92 };
+  }
+  const c = VIEW.cellCenter(pos.row, pos.col);
+  return { x: c.x, y: c.y + 6, scale: VIEW.scaleAt(pos.row) };
 }
 
 /** Lugar del tablero o de la banca bajo un punto, o null si no hay ninguno. */
 export function positionAt(x: number, y: number): Position | null {
-  const col = Math.floor((x - BOARD_X) / CELL);
-  const row = Math.floor((y - BOARD_Y) / CELL);
-  if (row >= 0 && row < BOARD_ROWS && col >= 0 && col < BOARD_COLS && x >= BOARD_X && y >= BOARD_Y) {
-    return { row, col };
-  }
+  const cell = VIEW.cellAt(x, y);
+  if (cell) return cell;
   const bench = Math.floor((x - BENCH_X) / CELL);
   if (y >= BENCH_Y && y < BENCH_Y + CELL && x >= BENCH_X && bench >= 0 && bench < BENCH_SIZE) {
     return { bench };

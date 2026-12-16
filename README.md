@@ -61,9 +61,11 @@ src/
     ai.ts          IA rival
     sandbox.ts     simulador de combate (armado libre y estadísticas)
   ui/
-    theme.ts       colores, botones y textos compartidos
+    theme.ts       colores, arte, botones, paneles y figuras compartidas
+    layout.ts      tableros en perspectiva (esquinas en layout.json)
     scenes/        PlanningScene, CombatScene y SimulatorScene (solo dibujan el estado de core/)
-public/assets/     imágenes y sonidos
+public/assets/art/ arte generado (fondo, tableros, marcos, retratos)
+scripts/art/       generador del arte (Python, ver su README)
 tests/             tests de Vitest
 e2e/               tests e2e de Playwright
 ```

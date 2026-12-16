@@ -8,7 +8,16 @@ const FIGHT_BUTTON = { x: 1128, y: 110 };
 const OBLIVION_BUTTON = { x: 1128, y: 372 };
 const SHOP_CARD = (slot: number) => ({ x: 191 + slot * 182 + 85, y: 648 });
 const BENCH_SLOT = (slot: number) => ({ x: 298 + slot * 76 + 38, y: 482 });
-const BOARD_CELL = (row: number, col: number) => ({ x: 374 + col * 76 + 38, y: 96 + row * 76 + 38 });
+/** Centro de una casilla del tablero en perspectiva: se lo pide a la escena. */
+async function boardCell(page: Page, row: number, col: number) {
+  return page.evaluate(
+    ([r, c]) =>
+      (window as unknown as { chesstoric: { scene: { getScene(k: string): { screenPoint(p: object): { x: number; y: number } } } } })
+        .chesstoric.scene.getScene('PlanningScene')
+        .screenPoint({ row: r, col: c }),
+    [row, col],
+  );
+}
 const SUMMARY_CONTINUE = { x: 640, y: 360 - 210 + 390 };
 
 type Planning = { state: GameState };
@@ -44,7 +53,7 @@ async function drag(page: Page, from: { x: number; y: number }, to: { x: number;
 test.beforeEach(async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('#app canvas')).toBeVisible();
-  await expect.poll(() => readState(page).then((s) => s.player.shop.length)).toBe(5);
+  await expect.poll(() => readState(page).then((s) => s?.player?.shop.length ?? 0)).toBe(5);
 });
 
 test('una ronda contra bandidos: combate, resumen e ingreso', async ({ page }) => {
@@ -52,7 +61,7 @@ test('una ronda contra bandidos: combate, resumen e ingreso', async ({ page }) =
   page.on('pageerror', (err) => errors.push(err.message));
 
   await click(page, SHOP_CARD(0));
-  await drag(page, BENCH_SLOT(0), BOARD_CELL(0, 3));
+  await drag(page, BENCH_SLOT(0), await boardCell(page, 0, 3));
   expect((await readState(page)).player.board).toHaveLength(1);
 
   await click(page, FIGHT_BUTTON);

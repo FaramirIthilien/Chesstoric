@@ -26,7 +26,8 @@ Antes de dar un cambio por terminado: `npm run build`, `npm run test:run` y `npm
 - `src/core/data/`: datos estáticos (personajes, rasgos, habilidades, bandidos, reglas) con helpers de búsqueda.
 - `src/core/combat.ts` (motor de combate), `round.ts` (rondas y economía) y `ai.ts` (IA rival): el azar siempre entra como parámetro `Random`.
 - `src/core/sandbox.ts`: simulador de combate (armado libre de los dos lados y estadísticas con `runBatch`).
-- `src/ui/scenes/`: escenas de Phaser (`PlanningScene`, `CombatScene`, `SimulatorScene`). Solo dibujan el estado de `core/` y llaman a sus funciones. Piezas compartidas en `src/ui/theme.ts`.
+- `src/ui/scenes/`: escenas de Phaser (`PlanningScene`, `CombatScene`, `SimulatorScene`). Solo dibujan el estado de `core/` y llaman a sus funciones. Piezas compartidas en `src/ui/theme.ts`; tableros en perspectiva en `src/ui/layout.ts` (esquinas en `layout.json`).
+- Arte: `public/assets/art/`, generado con `python3 scripts/art/generate.py` (ver `scripts/art/README.md`). Si cambiás `layout.json`, regenerá el arte.
 - `src/main.ts`: solo configura Phaser y registra escenas.
 - `tests/units.test.ts` congela el balance del elenco de `docs/DISENO.md`. Si cambiás un personaje a propósito, actualizá el test.
 

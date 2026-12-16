@@ -2,17 +2,19 @@ import { expect, test, type Page } from '@playwright/test';
 
 // Simulador de combate: armar los dos lados con clics, correr 100 combates, mirar uno y volver.
 
-const SIM_BUTTON = { x: 262, y: 38 };
+const SIM_BUTTON = { x: 268, y: 38 };
 const WATCH = { x: 1128, y: 110 };
 const BATCH = { x: 1128, y: 172 };
 const BACK = { x: 1128, y: 420 };
-/** Casilla de la arena (8 × 7, casillas de 64 px desde x 400, y 112). */
-const ARENA = (row: number, col: number) => ({ x: 400 + col * 64 + 32, y: 112 + row * 64 + 32 });
-/** Entrada de la paleta: 2 columnas, filas de 30 px desde y 92. */
-const PALETTE = (i: number) => ({ x: 16 + (i % 2) * 174 + 84, y: 92 + Math.floor(i / 2) * 30 + 13 });
-const RANK = (r: 1 | 2 | 3) => ({ x: 16 + 56 + (r - 1) * 116, y: 92 + 9 * 30 + 18 });
 
-type Sim = { sandbox: { player: { defId: string; rank: number }[]; enemy: { defId: string }[] }; speed?: number };
+type Point = { x: number; y: number };
+type Sim = {
+  sandbox: { player: { defId: string; rank: number }[]; enemy: { defId: string }[] };
+  speed?: number;
+  arenaPoint(row: number, col: number): Point;
+  palettePoint(i: number): Point;
+  rankPoint(r: number): Point;
+};
 type WithGame = { chesstoric: { scene: { getScene(key: string): Sim; isActive(key: string): boolean } } };
 
 async function click(page: Page, point: { x: number; y: number }) {
@@ -20,6 +22,15 @@ async function click(page: Page, point: { x: number; y: number }) {
   await page.mouse.click(box.x + (point.x * box.width) / 1280, box.y + (point.y * box.height) / 720);
 }
 
+/** Pide a SimulatorScene dónde está cada cosa (la arena está en perspectiva). */
+const simPoint = (page: Page, kind: 'arena' | 'palette' | 'rank', a: number, b = 0) =>
+  page.evaluate(
+    ([k, x, y]) => {
+      const sim = (window as unknown as WithGame).chesstoric.scene.getScene('SimulatorScene');
+      return k === 'arena' ? sim.arenaPoint(x as number, y as number) : k === 'palette' ? sim.palettePoint(x as number) : sim.rankPoint(x as number);
+    },
+    [kind, a, b] as const,
+  );
 const active = (page: Page, key: string) =>
   page.evaluate((k) => (window as unknown as WithGame).chesstoric.scene.isActive(k), key);
 const sandbox = (page: Page) =>
@@ -36,12 +47,12 @@ test('armar dos ejércitos, simular 100 veces, mirar el combate y volver', async
   await expect.poll(() => active(page, 'SimulatorScene')).toBe(true);
 
   // Tu lado: Boudica (índice 10) de Soldado. Rival: Guan Yu (índice 0) de Milicia.
-  await click(page, PALETTE(10));
-  await click(page, RANK(2));
-  await click(page, ARENA(4, 3));
-  await click(page, PALETTE(0));
-  await click(page, RANK(1));
-  await click(page, ARENA(3, 3));
+  await click(page, await simPoint(page, 'palette', 10));
+  await click(page, await simPoint(page, 'rank', 2));
+  await click(page, await simPoint(page, 'arena', 4, 3));
+  await click(page, await simPoint(page, 'palette', 0));
+  await click(page, await simPoint(page, 'rank', 1));
+  await click(page, await simPoint(page, 'arena', 3, 3));
   const s = await sandbox(page);
   expect(s.player).toEqual([expect.objectContaining({ defId: 'boudica', rank: 2 })]);
   expect(s.enemy).toEqual([expect.objectContaining({ defId: 'guan-yu' })]);
