@@ -1,4 +1,4 @@
-# Chesstoric — Documento de diseño (v1.5)
+# Chesstoric — Documento de diseño (v1.6)
 
 > Fase 1. Una página con las reglas del MVP. Los números son un punto de partida: se ajustan jugando.
 
@@ -227,6 +227,18 @@ Genio militar no da stats: da **información** durante la planificación. Solo f
 
 Las Eternidades III, VI y VIII vienen de la guía; el resto es interpolado y se ajusta jugando.
 
+## Combate: detalles del MVP (v1.6)
+
+Lo que el diseño dejaba abierto y quedó definido al construir el motor (Fase 4). Todo se ajusta jugando.
+
+- **Arena:** 8 filas × 7 columnas; el rival arriba y vos abajo, cada uno con su fila 0 adelante. Las distancias se cuentan como el rey del ajedrez (las diagonales valen 1). "Cercanos" = a 2 casillas o menos.
+- **Ritmo:** todo el daño se multiplica por 1.6. Así un combate dura unos 16 s en promedio y llega a los 30 s solo 1 de cada 16 veces.
+- **Empate:** si se acaban los 30 s, cuenta como derrota para los dos.
+- **Daño base:** 2, y +1 cada 5 rondas (3 desde la ronda 6, 4 desde la 11).
+- **Habilidades:** daño, curación y escudos escalan con el rango (× 1 / 1.8 / 3.2) y con la Tecnología. Números en `src/core/data/abilities.ts`: Guadaña 170 de daño, Carga 300, Carro de guerra 240 (columna propia y las dos vecinas), Estandarte 160 de escudo, Barcos tortuga 200 de escudo a las dos filas de atrás, Horda 2 jinetes de 420 de vida y 45 de ataque por 10 s, Pienso luego existo destierra a los 2 enemigos con más ataque.
+- **Antigüedad:** la vida extra se suma al empezar el combate (no se pierde con el destierro). Las otras sinergias sí se recalculan al momento.
+- **Bandidos:** ronda 1, 2 bandidos; ronda 2, 2 bandidos y un arquero; ronda 3, además, su jefe. El rival de IA pelea contra sus propios bandidos.
+
 ## Fin de partida
 
 Gana el jugador que deja al otro en 0 de vida. Botón "Jugar de nuevo" crea una partida nueva.
@@ -234,17 +246,19 @@ Gana el jugador que deja al otro en 0 de vida. Botón "Jugar de nuevo" crea una 
 ## Decisiones abiertas
 
 - [ ] Números de Gloria, Resiliencia y Retirada (hazañas, multiplicadores, conversión, umbral de 3 Retiradas): ajustar jugando.
-- [ ] Victoria fulminante (menos de 10 s) depende de la velocidad del combate: revisarla cuando exista el motor (Fase 4).
+- [x] Victoria fulminante (menos de 10 s): con el ritmo de la v1.6 sale en ~1 de cada 10 combates contra el rival.
 - [ ] Revisar si la Revancha remonta demasiado rápido cuando se junta con el multiplicador ×1.5 de Resiliencia.
+- [ ] Música y sonido: para más adelante.
+- [ ] La IA recibe los informes de Genio militar pero todavía no los usa para ubicar su tablero.
 
-- [ ] Lutero ignora aturdimientos y desplazamientos pero sí puede ser desterrado por Descartes: confirmar que se entienda en el tooltip.
+- [x] Lutero ignora aturdimientos y desplazamientos pero sí puede ser desterrado por Descartes: lo dice el texto de su pasiva.
 - [ ] Isabel lanza una habilidad que cambia sinergias siendo costo 1: darle Determinación máxima alta (lanza tarde) al definir stats en la Fase 2.
 - [ ] Isabel es la única fuente de Lealtad extra fija del juego: vigilar que no la vuelva obligatoria en el early game.
-- [ ] Stats base por costo (vida, ataque, velocidad, rango, armadura, Determinación): se definen en la Fase 2.
-- [ ] Tooltips (Fase 6): Gengis Kan, Isabel la Católica y Martín Lutero llevan un dato histórico breve y honesto (conquistas y masacres; Inquisición y expulsión de los judíos en 1492; escritos antijudíos).
+- [x] Stats base por costo (vida, ataque, velocidad, rango, armadura, Determinación): definidos en la Fase 2.
+- [x] Tooltips (Fase 6): Gengis Kan, Isabel la Católica y Martín Lutero llevan un dato histórico breve y honesto (conquistas y masacres; Inquisición y expulsión de los judíos en 1492; escritos antijudíos).
 - [ ] Aníbal quedó en costo 1 para mantener la distribución; ser Mítico lo hace fuerte para ese costo. Revisar jugando.
 - [ ] Ajustar umbrales de origen si los Míticos los vuelven demasiado fáciles (hoy 3 / 6, con 9 personajes por origen).
 - [ ] Genio militar no da stats; como todos sus personajes tienen otro rol de combate, no deberían quedar débiles. Confirmar en la Fase 2.
-- [ ] Pantalla del informe de batalla (Fase 5): panel que muestra el último tablero rival.
+- [x] Pantalla del informe de batalla (Fase 5): panel que muestra el último tablero rival y, con Inteligencia, sus cambios.
 - [ ] Héroe no tiene personaje de costo 5 y Guerrero tiene un solo personaje de la Edad Moderna (Musashi); revisar jugando.
 - [ ] Confucio y Lutero como Héroe: el rol los pone adelante; si no encaja, cambiar a Confucio por Sabio · Genio militar.

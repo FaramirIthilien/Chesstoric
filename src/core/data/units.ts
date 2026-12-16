@@ -84,6 +84,7 @@ export const UNITS: readonly UnitDefinition[] = [
       text: 'Cada 3 rondas ganadas con ella en el tablero, +1 de Lealtad.',
       kind: 'economia',
     },
+    note: 'Impulsó la Inquisición española y en 1492 firmó, junto con Fernando, la expulsión de los judíos de sus reinos.',
   },
   {
     id: 'wallace',
@@ -213,9 +214,10 @@ export const UNITS: readonly UnitDefinition[] = [
     passive: {
       id: 'aqui-estoy',
       name: 'Aquí estoy',
-      text: 'No puede ser aturdido, silenciado ni desplazado.',
+      text: 'No puede ser aturdido, silenciado ni desplazado. El destierro de Descartes sí lo afecta.',
       kind: 'defensa',
     },
+    note: 'En sus últimos años escribió textos antijudíos, como Sobre los judíos y sus mentiras (1543).',
   },
 
   // ── Costo 4 ──────────────────────────────────────────────
@@ -296,6 +298,7 @@ export const UNITS: readonly UnitDefinition[] = [
       text: 'Cada vez que muere un enemigo, todos los aliados ganan +5% de velocidad de ataque hasta el fin del combate.',
       kind: 'dano',
     },
+    note: 'Sus conquistas costaron millones de vidas: ciudades enteras, como Merv o Nishapur, fueron arrasadas.',
   },
   {
     id: 'descartes',

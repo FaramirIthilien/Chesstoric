@@ -23,8 +23,9 @@ Antes de dar un cambio por terminado: `npm run build`, `npm run test:run` y `npm
 ## Estructura y reglas
 
 - `src/core/`: reglas del juego en TypeScript puro. **Nunca importa Phaser.** El estado es data serializable descrita con interfaces; no hay clases.
-- `src/core/data/`: datos estáticos (personajes, rasgos) con helpers de búsqueda.
-- `src/ui/scenes/`: escenas de Phaser. Solo dibujan el estado de `core/` y llaman a sus funciones.
+- `src/core/data/`: datos estáticos (personajes, rasgos, habilidades, bandidos, reglas) con helpers de búsqueda.
+- `src/core/combat.ts` (motor de combate), `round.ts` (rondas y economía) y `ai.ts` (IA rival): el azar siempre entra como parámetro `Random`.
+- `src/ui/scenes/`: escenas de Phaser (`PlanningScene`, `CombatScene`). Solo dibujan el estado de `core/` y llaman a sus funciones. Piezas compartidas en `src/ui/theme.ts`.
 - `src/main.ts`: solo configura Phaser y registra escenas.
 - `tests/units.test.ts` congela el balance del elenco de `docs/DISENO.md`. Si cambiás un personaje a propósito, actualizá el test.
 
@@ -38,4 +39,4 @@ Antes de dar un cambio por terminado: `npm run build`, `npm run test:run` y `npm
 
 ## Flujo de ramas
 
-Los cambios van primero a `Dev`. Pasan a `main` solo después de revisarlos.
+Los cambios van primero a `Dev`. Pasan a `main` solo después de revisarlos. Cada push a `main` publica el juego en GitHub Pages (`.github/workflows/deploy.yml`).

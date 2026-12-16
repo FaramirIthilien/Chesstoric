@@ -53,6 +53,8 @@ export interface UnitDefinition {
   baseStats: Stats;
   ability: TextEntry;
   passive: PassiveEntry;
+  /** Dato histórico breve y honesto para el tooltip (Gengis Kan, Isabel la Católica, Lutero). */
+  note?: string;
 }
 
 export type Position = { row: number; col: number } | { bench: number };
